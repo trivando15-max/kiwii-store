@@ -271,6 +271,36 @@
 .kcal-pop.hidden{display:none}.kcal-pop{flex-basis:100%;max-width:280px;padding:10px;border-radius:12px;background:#0a0b0e;border:1px solid rgba(59,130,246,.5)}
 .kcal-input{width:100%;min-height:44px;background:#111217;border:1px solid rgba(59,130,246,.5);border-radius:10px;padding:6px 10px;color:#fff;font-size:14px}
 .kcal-res.hidden{display:none}.kcal-res{flex-basis:100%;display:inline-block;max-width:100%;font-size:13px;font-weight:700;color:#4ade80;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.4);border-radius:12px;padding:6px 10px}
+
+        /* v100: verificador de grupos de Roblox (vía Grupo) */
+        .krv-box{margin-top:14px;padding:14px 14px 12px;border-radius:16px;border:1px solid rgba(250,204,21,.35);background:linear-gradient(180deg,rgba(250,204,21,.07),rgba(17,18,23,.95))}
+        .krv-box h4{font-family:Orbitron,sans-serif;font-weight:800;color:#fde68a;font-size:14px;letter-spacing:.02em;margin:0 0 4px}
+        .krv-box .krv-lead{font-family:Rajdhani,sans-serif;font-size:13px;color:#d1d5db;margin:0 0 10px;line-height:1.35}
+        .krv-form{display:flex;gap:8px;align-items:stretch}
+        .krv-form input{flex:1;min-width:0;min-height:48px;background:#0a0b0e;border:2px solid rgba(250,204,21,.45);border-radius:12px;padding:8px 12px;color:#fff;font-weight:700;font-size:16px;font-family:Rajdhani,sans-serif}
+        .krv-form input:focus{outline:none;border-color:#facc15}
+        .krv-form button{flex:0 0 auto;min-height:48px;padding:0 16px;border-radius:12px;background:#ca8a04;color:#111;font-family:Orbitron,sans-serif;font-weight:800;font-size:13px;border:0}
+        .krv-form button:hover{background:#eab308}
+        .krv-form button:disabled{opacity:.6;cursor:wait}
+        .krv-msg{margin:8px 0 0;font-size:13px;font-family:Rajdhani,sans-serif;font-weight:700}
+        .krv-msg.is-err{color:#fca5a5}.krv-msg.is-info{color:#fde68a}
+        .krv-sum{margin:10px 0 8px;padding:8px 10px;border-radius:12px;font-family:Rajdhani,sans-serif;font-weight:800;font-size:14px;text-align:center}
+        .krv-sum.is-ok{background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.45);color:#86efac}
+        .krv-sum.is-wait{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.45);color:#fcd34d}
+        .krv-sum.is-out{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.4);color:#fca5a5}
+        .krv-list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+        .krv-row{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 10px;border-radius:12px;background:#0a0b0e;border:1px solid #334155}
+        .krv-row a{flex:1;min-width:0;color:#e5e7eb;font-weight:700;font-size:13px;font-family:Rajdhani,sans-serif;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+        .krv-row a:hover{color:#fff;text-decoration:underline}
+        .krv-days{flex:0 0 auto;font-family:Orbitron,sans-serif;font-weight:800;font-size:13px;min-width:4.6em;text-align:right}
+        .krv-mark{flex:0 0 auto;width:22px;text-align:center;font-size:14px}
+        .krv-row.is-ok{border-color:rgba(34,197,94,.55)}
+        .krv-row.is-ok .krv-days{color:#86efac}
+        .krv-row.is-wait{border-color:rgba(245,158,11,.55)}
+        .krv-row.is-wait .krv-days{color:#fbbf24}
+        .krv-row.is-out{border-color:rgba(239,68,68,.35)}
+        .krv-row.is-out .krv-days{color:#9ca3af}
+        @media(min-width:640px){.krv-list{grid-template-columns:1fr 1fr}.krv-box h4{font-size:15px}}
 </style>
 <style>
 /* v52 */
@@ -4604,6 +4634,98 @@
             { name: 'MagicalUGC', url: 'https://www.roblox.com/communities/35165307/MagicalUGC#!/about' },
             { name: 'Nova-Group-Est-2026', url: 'https://www.roblox.com/es/communities/511330430/Nova-Group-Est-2026' }
         ];
+
+        // v100: verificar días en los grupos (la consulta la hace el servidor; la clave de Roblox no sale del navegador)
+        window.KIWI_RBX_NEED = 15;
+        window.kiwiRbxUser = function () {
+            try { return (localStorage.getItem('kiwi_rbx_user') || '').trim(); } catch (_) { return ''; }
+        };
+        window.kiwiRbxSetUser = function (u) {
+            u = String(u || '').trim();
+            try { if (u) localStorage.setItem('kiwi_rbx_user', u); } catch (_) {}
+            return u;
+        };
+        window.kiwiRbxVerifyHtml = function (kind) {
+            kind = kind === 'mayor' ? 'mayor' : 'menor';
+            const n = kind === 'mayor' ? 2 : 14;
+            const pre = (window.kiwiRbxUser && window.kiwiRbxUser()) || '';
+            return `<div class="krv-box" id="krv-${kind}" data-kind="${kind}">
+                <h4><i class="fa-solid fa-user-check mr-1"></i> Verificá tu usuario</h4>
+                <p class="krv-lead">Escribí tu usuario de Roblox y tocá Verificar. Hace falta estar <b class="text-white">${window.KIWI_RBX_NEED} días</b> en cada uno de los ${n} grupos para recibir los Robux. El mismo usuario se completa en el pedido.</p>
+                <form class="krv-form" onsubmit="return window.kiwiRbxVerify(event, '${kind}')">
+                    <input id="krv-user-${kind}" type="text" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tu usuario de Roblox" value="${String(pre).replace(/"/g, '&quot;')}" aria-label="Usuario de Roblox">
+                    <button type="submit" id="krv-btn-${kind}">Verificar</button>
+                </form>
+                <p class="krv-msg" id="krv-msg-${kind}" hidden></p>
+                <div class="krv-out" id="krv-out-${kind}" hidden></div>
+            </div>`;
+        };
+        window.kiwiRbxPaint = function (kind, data) {
+            const out = document.getElementById('krv-out-' + kind), msg = document.getElementById('krv-msg-' + kind);
+            if (!out) return;
+            if (data && data.username && window.kiwiRbxSetUser) window.kiwiRbxSetUser(data.username);
+            const inp = document.getElementById('krv-user-' + kind); if (inp && data && data.username) inp.value = data.username;
+            if (data && data.message) {
+                if (msg) {
+                    msg.hidden = false; msg.className = 'krv-msg is-info';
+                    msg.textContent = data.message === 'no se pudo leer la fecha'
+                        ? 'Pudimos ver si estás en los grupos, pero no se pudo leer la fecha. El 13/15 aparece cuando sí se puede.'
+                        : data.message;
+                }
+            } else if (msg) { msg.hidden = true; msg.textContent = ''; }
+            if (!data || !data.ok || !Array.isArray(data.groups)) { out.hidden = true; out.innerHTML = ''; return; }
+            const sm = data.summary || {}, need = data.need || window.KIWI_RBX_NEED;
+            const all = sm.eligible === sm.total && sm.total > 0;
+            const cls = all ? 'is-ok' : (sm.member ? 'is-wait' : 'is-out');
+            const sum = all
+                ? '✅ Elegible: estás en los ' + sm.total + ' grupos con ' + need + ' días o más.'
+                : 'Elegible en ' + sm.eligible + ' de ' + sm.total + ' grupos · Estás en ' + sm.member + '. Hace falta ' + need + ' días en todos.';
+            const rows = data.groups.map(g => {
+                const st = g.eligible ? 'is-ok' : (g.member ? 'is-wait' : 'is-out');
+                const mark = g.member ? '✅' : '❌';
+                const days = g.member && g.days != null ? (g.days + '/' + need) : ('—/' + need);
+                const href = String(g.url || '#').replace(/"/g, '&quot;');
+                const name = String(g.name || '').replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c]));
+                return '<li class="krv-row ' + st + '"><span class="krv-mark" aria-hidden="true">' + mark + '</span><a href="' + href + '" target="_blank" rel="noopener">' + name + '</a><span class="krv-days">' + days + '</span></li>';
+            }).join('');
+            out.hidden = false;
+            out.innerHTML = '<div class="krv-sum ' + cls + '">' + sum + '</div><ul class="krv-list">' + rows + '</ul>';
+            window._kiwiRbxLast = window._kiwiRbxLast || {}; window._kiwiRbxLast[kind] = data;
+        };
+        window.kiwiRbxRestore = function (kind) {
+            kind = kind === 'mayor' ? 'mayor' : 'menor';
+            const pre = window.kiwiRbxUser();
+            const inp = document.getElementById('krv-user-' + kind); if (inp && pre && !inp.value) inp.value = pre;
+            const last = (window._kiwiRbxLast || {})[kind];
+            if (last) window.kiwiRbxPaint(kind, last);
+        };
+        window.kiwiRbxVerify = async function (ev, kind) {
+            if (ev && ev.preventDefault) ev.preventDefault();
+            kind = kind === 'mayor' ? 'mayor' : 'menor';
+            const inp = document.getElementById('krv-user-' + kind), btn = document.getElementById('krv-btn-' + kind), msg = document.getElementById('krv-msg-' + kind);
+            const username = inp ? inp.value.trim() : '';
+            if (msg) { msg.hidden = false; msg.className = 'krv-msg is-err'; }
+            if (!username) { if (msg) msg.textContent = 'Escribí tu usuario de Roblox.'; return false; }
+            window.kiwiRbxSetUser(username);
+            if (btn) { btn.disabled = true; btn.textContent = 'Verificando…'; }
+            if (msg) { msg.className = 'krv-msg is-info'; msg.textContent = 'Consultando los grupos…'; }
+            try {
+                const r = await fetch('/api/game', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'rbx_groups', username, kind }) });
+                const j = await r.json().catch(() => null);
+                if (!j || !j.ok) {
+                    if (msg) { msg.className = 'krv-msg is-err'; msg.textContent = (j && j.error) || 'No se pudo verificar. Probá de nuevo.'; }
+                    const out = document.getElementById('krv-out-' + kind); if (out) { out.hidden = true; out.innerHTML = ''; }
+                    return false;
+                }
+                window.kiwiRbxPaint(kind, j);
+            } catch (e) {
+                if (msg) { msg.className = 'krv-msg is-err'; msg.textContent = 'Sin conexión. Probá de nuevo.'; }
+            } finally {
+                if (btn) { btn.disabled = false; btn.textContent = 'Verificar'; }
+            }
+            return false;
+        };
+
         window.krxMayorUsdt = function (amount) { return window.kiwiRbxUsdt('rbx_mayor', amount); };   // v99
         // v80: Robux vía Gamepass: precio normal 0,08 USDT c/10 y "Ofertas especiales Robux via gamepass" 0,075 USDT c/10 (mín. 1.000)
         // v99: KGP_USDT_PER_10 / KGP_OFFER_USDT_PER_10 / KRX_GRUPO_USDT_PER_10 / KPLUS_USDT_PER_10 salen de window.KIWI_RBX_PER10
@@ -4658,6 +4780,7 @@
                 <h4 class="font-orbitron font-black text-lg md:text-2xl text-white leading-tight">🔥 OFERTAS ESPECIALES EN ESTAS 2 NUEVAS COMUNIDADES / GRUPOS DE ROBLOX</h4>
                 <p class="text-xs text-gray-300 font-rajdhani mt-1 mb-3">Uníte a estos 2 grupos y comprá desde ${window.KRX_MAYOR_MIN.toLocaleString('es-AR')} Robux.</p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4">${links}</div>
+                ${window.kiwiRbxVerifyHtml ? window.kiwiRbxVerifyHtml('mayor') : ''}
                 <p class="text-[13px] text-gray-300 font-rajdhani mt-3">Compra mínima: <b class="text-white">${window.KRX_MAYOR_MIN.toLocaleString('es-AR')} Robux</b>. Carga manual por el staff, igual que el resto de Robux vía Grupo.</p>
             </div>`;
         };
@@ -4687,6 +4810,7 @@
                          <h4 class="font-orbitron font-bold text-base text-yellow-400 mb-1"><i class="fa-solid fa-users"></i> Grupos oficiales</h4>
                          <p class="text-xs text-gray-400 font-rajdhani mb-3">Tocá cada grupo para abrirlo y unirte. Tenés que estar en TODOS.</p>
                          <div id="inline-roblox-groups" class="mb-4"></div>
+                         ${window.kiwiRbxVerifyHtml ? window.kiwiRbxVerifyHtml('menor') : ''}
                          <div class="kcal border-t border-blue-500/30 pt-3">
                              <span class="text-xs text-gray-300 font-rajdhani">¿Cuándo cumplís los 15 días?</span>
                              <button type="button" id="kcal-btn" aria-expanded="false" aria-controls="kcal-pop" onclick="window.kcalToggle()" class="kcal-btn">📅 Calcular mi fecha</button>
@@ -4791,7 +4915,10 @@
             window.krxSyncTabs && window.krxSyncTabs(type);
             window.calculateRobux(multiplier);
             if (window.kiwiStockDomPass) { try { window.kiwiStockDomPass(); } catch (e) {} }
-            if(type === 'robux_grupo') window.renderInlineRobloxGroups();
+            if (type === 'robux_grupo') {
+                window.renderInlineRobloxGroups();
+                if (window.kiwiRbxRestore) window.kiwiRbxRestore(window.krxGrupo === 'mayor' ? 'mayor' : 'menor');
+            }
             setTimeout(reveal, 100);
         }
 
@@ -4906,8 +5033,9 @@
             if (titleEl) titleEl.textContent = window.krxTitle(amount, methodText);
             if (priceEl) priceEl.textContent = totalStr;
             if (userInput) {
-                userInput.value = '';
                 userInput.placeholder = 'Escribe tu usuario de Roblox...';
+                const pre = (window.kiwiRbxUser && window.kiwiRbxUser()) || '';
+                userInput.value = pre;   // v100: el usuario verificado pasa al dato del pedido
             }
             if (modal) modal.classList.remove('hidden');
         }
