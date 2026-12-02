@@ -10,8 +10,10 @@
 //   GET ?action=cron (Authorization: Bearer CRON_SECRET)  -> revisión diaria de pendientes
 //   v94: autosync {token}  -> revisa los pedidos automáticos del cliente (recargas, redes, streaming) y los marca "Completado"
 //   v94: tick {}           -> cualquier visita: como mucho 1 vez por minuto (lo controla la base) avanza pendientes de todos
+//   v100: rbx_groups {username, kind:'menor'|'mayor'}  -> está en los grupos y hace cuántos días (Open Cloud; la clave no sale del servidor)
 const lib = require('./_game-lib');
 const auto = require('./_auto-sync');
+const rbxGroups = require('./_rbx-groups');
 const tickMem = { at: 0 }, syncMem = new Map();   // frenos por instancia (además del freno en la base)
 let lowAlertAt = 0;   // aviso de saldo bajo: máximo uno cada 30 min por instancia
 const SUPABASE_URL = process.env.SUPABASE_URL || 'https://ykxyiamlvlppcyfzyvzr.supabase.co';
@@ -135,6 +137,12 @@ async function handler(req, res) {
   const b = await readBody(req);
   if (!b || typeof b !== 'object') return send(res, 400, { success: false, error: 'JSON inválido' });
   const action = String(b.action || '');
+
+  // ---- v100: verificar usuario de Roblox en los grupos (por menor / por mayor). Sin token: límite por IP + caché 10 min.
+  if (action === 'rbx_groups') {
+    const r = await rbxGroups.verify({ username: b.username, kind: b.kind, ip: lib.clientIp(req.headers || {}), fetch, key: process.env.ROBLOX_OPEN_CLOUD_KEY });
+    return send(res, r.status, r.body);
+  }
 
   // ---- v95: panel "Costos y márgenes" (SOLO Owner: la base verifica el rango con el token). Costos en vivo de los 3 proveedores. ----
   if (action === 'owner_costs') {
