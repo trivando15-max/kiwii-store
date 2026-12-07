@@ -306,6 +306,9 @@
         .ksa-box{margin-top:22px;scroll-margin-top:84px;padding:16px 16px 14px;border-radius:16px;border:1px solid rgba(102,192,244,.35);background:linear-gradient(180deg,rgba(102,192,244,.08),rgba(17,18,23,.96))}
         .ksa-box h3{font-family:Orbitron,sans-serif;font-weight:800;color:#7dd3fc;font-size:15px;letter-spacing:.02em;margin:0 0 4px;display:flex;align-items:center;gap:8px}
         .ksa-lead{font-family:Rajdhani,sans-serif;font-size:13px;color:#d1d5db;margin:0 0 10px;line-height:1.4}
+        .ksa-hint{color:#7dd3fc;font-weight:800;word-break:break-all}
+        .ksa-query{display:block;color:#7dd3fc;font-size:12px;font-family:Rajdhani,sans-serif;font-weight:700;margin-top:2px;line-height:1.3;word-break:break-all}
+
         .ksa-box textarea{width:100%;min-height:96px;resize:vertical;background:#0a0b0e;border:2px solid rgba(102,192,244,.4);border-radius:12px;padding:10px 12px;color:#fff;font-weight:700;font-size:15px;font-family:Rajdhani,sans-serif;line-height:1.35}
         .ksa-box textarea:focus{outline:none;border-color:#38bdf8}
         .ksa-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
@@ -1410,8 +1413,8 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="tools-grid"></div>
                     <section id="ksa-box" class="ksa-box" aria-labelledby="ksa-title">
                         <h3 id="ksa-title"><i class="fa-brands fa-steam"></i> Analizador de cuentas Steam</h3>
-                        <p class="ksa-lead">Pegá uno o varios SteamID64, separados por coma, espacio o renglones. Vas a ver los juegos pagos y los bans de cada cuenta. Los bans se leen aunque el perfil esté privado; la biblioteca solo aparece si “Detalles de juegos” es público. El mismo usuario se puede consultar de a muchas cuentas a la vez.</p>
-                        <textarea id="ksa-ids" maxlength="8000" placeholder="76561198000000000&#10;76561198000000001" autocomplete="off" spellcheck="false"></textarea>
+                        <p class="ksa-lead">Pegá uno o varios perfiles, separados por coma, espacio o renglones: un SteamID64, el enlace de Steam, o el <strong>nombre personalizado</strong> de la URL (el de <span class="ksa-hint">steamcommunity.com/id/NOMBRE</span>, no el usuario con el que iniciás sesión en Steam). Vas a ver los juegos pagos y los bans de cada cuenta. Los bans se leen aunque el perfil esté privado; la biblioteca solo aparece si “Detalles de juegos” es público.</p>
+                        <textarea id="ksa-ids" maxlength="8000" placeholder="76561198000000000&#10;https://steamcommunity.com/id/nombre&#10;nombre" autocomplete="off" spellcheck="false"></textarea>
                         <div class="ksa-actions">
                             <button type="button" class="ksa-go" id="ksa-btn" onclick="return window.kiwiSteamAnalyze()">Analizar</button>
                             <button type="button" class="ksa-csv" id="ksa-csv" hidden onclick="return window.kiwiSteamCsv()">Copiar CSV</button>
@@ -4792,7 +4795,7 @@
         };
 
 
-        // v101: analizador de cuentas Steam (la clave queda en el servidor)
+        // v101/v102: analizador de cuentas Steam (ID64, URL o nombre personalizado; la clave queda en el servidor)
         window._ksaLast = null;
         window._ksaSort = {};
         window.kiwiSteamEsc = function (s) {
@@ -4845,6 +4848,13 @@
                 '<details class="ksa-games"' + open + '><summary>Ver lista de juegos</summary>' +
                 '<table class="ksa-table"><thead><tr><th>Juego</th><th class="ksa-hrs">Horas</th></tr></thead><tbody>' + rows + '</tbody></table></details>';
         };
+        window.kiwiSteamQuery = function (a) {
+            const qs = (a && a.queries && a.queries.length ? a.queries : (a && a.query ? [a.query] : [])).filter(function (q) {
+                return q && String(q) !== String(a.steamid);
+            });
+            if (!qs.length) return '';
+            return '<span class="ksa-query">Buscado: ' + window.kiwiSteamEsc(qs.join(' · ')) + '</span>';
+        };
         window.kiwiSteamCard = function (a) {
             const esc = window.kiwiSteamEsc;
             const name = a.name || 'Cuenta Steam';
@@ -4853,7 +4863,7 @@
             const err = a.error ? '<p class="ksa-msg is-err">' + esc(a.error) + '</p>' : '';
             return '<article class="ksa-card' + (a.banned ? ' is-ban' : '') + '" data-steamid="' + esc(a.steamid) + '">' +
                 '<div class="ksa-head">' + av + '<div class="ksa-who"><a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(name) + '</a>' +
-                '<span class="ksa-id">' + esc(a.steamid) + '</span></div></div>' +
+                '<span class="ksa-id">' + esc(a.steamid) + '</span>' + window.kiwiSteamQuery(a) + '</div></div>' +
                 window.kiwiSteamBadges(a) + err + window.kiwiSteamGamesHtml(a) +
                 '</article>';
         };
@@ -4905,11 +4915,11 @@
         window.kiwiSteamCsv = function () {
             const j = window._ksaLast;
             if (!j || !j.accounts) return false;
-            const rows = [['steamid', 'nombre', 'perfil', 'vac', 'vac_count', 'game_bans', 'community', 'economy', 'dias_ultimo_ban', 'biblioteca', 'juegos', 'horas', 'lista_juegos']];
+            const rows = [['steamid', 'buscado', 'nombre', 'perfil', 'vac', 'vac_count', 'game_bans', 'community', 'economy', 'dias_ultimo_ban', 'biblioteca', 'juegos', 'horas', 'lista_juegos']];
             j.accounts.forEach(function (a) {
                 const b = a.bans || {};
                 const list = (a.games || []).map(function (g) { return (g.name || '') + ' (' + (g.hours || 0) + 'h)'; }).join('; ');
-                rows.push([a.steamid, a.name || '', a.profileurl || '', b.vac ? '1' : '0', b.vacCount || 0, b.gameBans || 0, b.community ? '1' : '0', b.economy || 'none', b.daysSinceLastBan || 0, a.library || '', a.gameCount == null ? '' : a.gameCount, a.totalHours == null ? '' : a.totalHours, list]);
+                rows.push([a.steamid, (a.queries && a.queries.length ? a.queries : (a.query ? [a.query] : [])).join(' | '), a.name || '', a.profileurl || '', b.vac ? '1' : '0', b.vacCount || 0, b.gameBans || 0, b.community ? '1' : '0', b.economy || 'none', b.daysSinceLastBan || 0, a.library || '', a.gameCount == null ? '' : a.gameCount, a.totalHours == null ? '' : a.totalHours, list]);
             });
             const csv = rows.map(function (r) {
                 return r.map(function (c) { const t = String(c); return /[",\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; }).join(',');
@@ -4931,7 +4941,7 @@
             const msg = document.getElementById('ksa-msg');
             const ids = ta ? ta.value : '';
             if (!String(ids).trim()) {
-                if (msg) { msg.hidden = false; msg.className = 'ksa-msg is-err'; msg.textContent = 'Pegá uno o más SteamID64.'; }
+                if (msg) { msg.hidden = false; msg.className = 'ksa-msg is-err'; msg.textContent = 'Pegá uno o más SteamID64 o nombres personalizados.'; }
                 return false;
             }
             if (btn) { btn.disabled = true; btn.textContent = 'Analizando…'; }
