@@ -28,11 +28,19 @@ const GROUPS_MENOR = [
   { id: '35399081', name: 'drowsing', url: 'https://www.roblox.com/communities/35399081/drowsing#!/about' },
   { id: '809551446', name: 'AnimeFACTORY1', url: 'https://www.roblox.com/communities/809551446/AnimeFACTORY1#!/about' },
   { id: '567256399', name: 'UGC Bundle Shop', url: 'https://www.roblox.com/communities/567256399/UGC-Bundle-Shop#!/about' },
-  { id: '608833450', name: 'tactical cool', url: 'https://www.roblox.com/communities/608833450/tactical-cool#!/about' }
+  { id: '608833450', name: 'tactical cool', url: 'https://www.roblox.com/communities/608833450/tactical-cool#!/about' },
+  { id: '902301418', name: 'Spring days', url: 'https://www.roblox.com/communities/902301418/Spring-days' }
 ];
 const GROUPS_MAYOR = [
   { id: '35165307', name: 'MagicalUGC', url: 'https://www.roblox.com/communities/35165307/MagicalUGC#!/about' },
-  { id: '511330430', name: 'Nova-Group-Est-2026', url: 'https://www.roblox.com/es/communities/511330430/Nova-Group-Est-2026' }
+  { id: '511330430', name: 'Nova-Group-Est-2026', url: 'https://www.roblox.com/es/communities/511330430/Nova-Group-Est-2026' },
+  { id: '579559023', name: 'DracoRealm Studios', url: 'https://www.roblox.com/communities/579559023/DracoRealm-Studios' },
+  { id: '50074222', name: 'The Duo Hub', url: 'https://www.roblox.com/communities/50074222/The-Duo-Hub' },
+  { id: '309045313', name: 'Utopiia Corp', url: 'https://www.roblox.com/communities/309045313/Utopiia-Corp' },
+  { id: '603858375', name: 'OutfitsGamesRN', url: 'https://www.roblox.com/communities/603858375/OutfitsGamesRN' }
+];
+const GROUPS_ESPECIAL = [
+  { id: '10744461', name: 'ClothingTriv', url: 'https://www.roblox.com/communities/10744461/ClothingTriv' }
 ];
 
 let cache = new Map();           // key -> { exp, body }
@@ -46,7 +54,8 @@ function parseUsername(s) {
   if (u.startsWith('_') || u.endsWith('_')) return null;
   return u;
 }
-function listOf(kind) { return kind === 'mayor' ? GROUPS_MAYOR : GROUPS_MENOR; }
+function normKind(kind) { const k = String(kind || 'menor'); return k === 'mayor' || k === 'especial' ? k : 'menor'; }
+function listOf(kind) { kind = normKind(kind); return kind === 'mayor' ? GROUPS_MAYOR : kind === 'especial' ? GROUPS_ESPECIAL : GROUPS_MENOR; }
 function daysBetween(iso, now) {
   const t = Date.parse(iso);
   if (!Number.isFinite(t)) return null;
@@ -167,7 +176,7 @@ function pack(groups, byId, datesOk, username, userId, cached, extraMsg) {
 async function verify(opts) {
   const username0 = parseUsername(opts && opts.username);
   if (!username0) return { status: 400, body: { ok: false, error: 'Usuario inválido. Usá tu nombre de Roblox (3 a 20 letras, números o _).' } };
-  const kind = String((opts && opts.kind) || 'menor') === 'mayor' ? 'mayor' : 'menor';
+  const kind = normKind(opts && opts.kind);
   const groups = listOf(kind);
   const fetchFn = (opts && opts.fetch) || fetch;
   const now = Number(opts && opts.now) || Date.now();
