@@ -162,13 +162,27 @@ function pack(groups, byId, datesOk, username, userId, cached, extraMsg) {
   });
   const member = list.filter(x => x.member).length;
   const eligible = list.filter(x => x.eligible).length;
+  // v106: regla nueva -> estar en TODOS los grupos, y 15+ días en AL MENOS UNO.
+  const allMember = list.length > 0 && member === list.length;
+  const qualified = eligible;
+  let best = null;
+  for (const x of list) if (x.member && x.days != null && (best == null || x.days > best.days)) best = x;
+  const unknownDates = list.some(x => x.member && x.days == null);
+  let status;
+  if (!allMember) status = 'missing';
+  else if (qualified > 0) status = 'eligible';
+  else if (unknownDates || best == null) status = 'unknown';
+  else status = 'waiting';
+  const daysLeft = status === 'waiting' ? Math.max(1, NEED - best.days) : null;
   const missingDates = list.some(x => x.member && x.days == null);
   let message = null;
   if (!datesOk || missingDates) message = 'no se pudo leer la fecha';
   if (extraMsg) message = extraMsg;
   return {
     ok: true, username, userId, need: NEED, dates: !!(datesOk && !missingDates), message, cached: !!cached,
-    summary: { member, eligible, total: list.length },
+    summary: { member, eligible, total: list.length, rule: 'all_member_one_15', allMember, qualified, status,
+      bestDays: best ? best.days : null, bestGroup: best ? best.name : null, daysLeft,
+      missingGroups: list.filter(x => !x.member).map(x => x.name) },
     groups: list
   };
 }
