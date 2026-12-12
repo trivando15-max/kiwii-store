@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /panel-admin
+Disallow: /perfil-y-pedidos
+
+Sitemap: https://www.kiwistore.lat/sitemap.xml

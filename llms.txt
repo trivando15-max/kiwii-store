@@ -1,0 +1,13 @@
+# KIWII STORE
+
+> Tienda online de recargas gamer para Latinoamérica: Robux, diamantes de Free Fire, Mobile Legends, PUBG, Blood Strike, suscripciones de streaming/IA, gift cards y servicios para redes sociales. Entrega rápida, atención 24/7 y pagos locales y en cripto.
+
+## Páginas principales
+
+- [Inicio](https://www.kiwistore.lat/): portada de la tienda y preguntas frecuentes
+- [Catálogo](https://www.kiwistore.lat/catalogo): todos los productos
+- [Roblox](https://www.kiwistore.lat/catalogo/roblox): Robux y artículos
+- [Free Fire](https://www.kiwistore.lat/catalogo/free-fire): diamantes y tarjetas
+- [Suscripciones e IA](https://www.kiwistore.lat/catalogo/suscripciones-IA): streaming y herramientas de IA
+- [Redes sociales](https://www.kiwistore.lat/catalogo/redes-sociales): servicios para redes
+- [Sorteos y eventos](https://www.kiwistore.lat/sorteos-y-eventos): puntos, ranking y sorteos
