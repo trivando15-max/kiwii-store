@@ -58,6 +58,10 @@
   ],
   "rewrites": [
     {
+      "source": "/privacidad",
+      "destination": "/privacidad.html"
+    },
+    {
       "source": "/inicio",
       "destination": "/index.html"
     },
