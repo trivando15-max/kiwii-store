@@ -1,4 +1,4 @@
-// KIWII STORE v60 (+v78 Chile/Costa Rica) - Recargas de saldo automáticas (Vercel serverless, Node 18+, sin dependencias)
+// KIWII STORE v60 (+v78 Chile/Costa Rica, +v108 ARQ México con monto único) - Recargas de saldo automáticas (Vercel serverless, Node 18+, sin dependencias)
 // UNA sola función con acciones (?action=... o { action } en el JSON):
 //   GET  config                                  -> métodos activos y datos para pagar (salen de variables de entorno)
 //   POST create  { token, method, usdt, purpose? } -> crea la recarga con monto único y tasa congelada
@@ -41,6 +41,9 @@ const METHODS = {
   cr_sinpe:       { label: 'SINPE Móvil (Costa Rica)', currency: 'CRC', step: 1, round: 10, kind: 'notif' },
   // v81: Uruguay (UYU, pesos enteros: "últimos pesos" únicos). Cuenta Prex; se transfiere desde cualquier banco uruguayo o desde Prex.
   uy_prex:        { label: 'Prex (Uruguay)', currency: 'UYU', step: 1, round: 10, kind: 'notif' },
+  // v108: ARQ (México, SPEI a CLABE). La notificación NO trae el nombre de quien paga: se reconoce SOLO por un monto único
+  // (pesos + centavos al azar que ninguna recarga ARQ usó en 24 h) dentro de la ventana de 15 min. Lo dudoso va a revisión.
+  mx_arq:         { label: 'ARQ · SPEI (México)', currency: 'MXN', step: 0.01, round: 1, kind: 'notif', noName: true },
 };
 // Comisiones iguales a las del modal "Cargar Saldo" (BALANCE_COMMISSION). Se pueden cambiar con PAY_COMMISSION_JSON.
 const DEFAULT_COMMISSION = { USDT: 0, ARS: 0, MXN: 4, COP: 4, PEN: 4, USD: 2, EUR: 2, CLP: 4, CRC: 5, UYU: 2 };
@@ -51,6 +54,23 @@ const P2P = { ARS: { payTypes: [], transAmount: 16500 }, MXN: { payTypes: [], tr
   CLP: { payTypes: [], transAmount: 9800 }, CRC: { payTypes: [], transAmount: 4500 },   // v78 (~10 USDT)
   UYU: { payTypes: [], transAmount: 430 } };   // v81: Uruguay (~10 USDT), igual que /api/binance-p2p
 
+// v108: datos de cobro guardados en la base (tabla kiwi_pay_accounts, solo service role). Caché 60 s por instancia.
+let _dbAcc = null, _dbAccAt = 0;
+async function loadDbAccounts() {
+  if (_dbAcc && Date.now() - _dbAccAt < 60000) return _dbAcc;
+  const key = env('SUPABASE_SERVICE_ROLE_KEY');
+  if (!key) return _dbAcc || {};
+  try {
+    const r = await fetchJson(SUPABASE_URL + '/rest/v1/kiwi_pay_accounts?select=method,rows&active=eq.true',
+      { headers: { 'apikey': key, 'Authorization': 'Bearer ' + key } }, 6000);
+    if (r.ok && Array.isArray(r.json)) {
+      const out = {};
+      for (const x of r.json) if (x && x.method && Array.isArray(x.rows)) out[x.method] = x.rows.filter(a => Array.isArray(a) && a.length >= 2).map(a => [clean(a[0], 60), clean(a[1], 120)]);
+      _dbAcc = out; _dbAccAt = Date.now();
+    }
+  } catch (_) {}
+  return _dbAcc || {};
+}
 function jsonEnv(k, d) { try { const v = env(k); return v ? Object.assign({}, d, JSON.parse(v)) : d; } catch (_) { return d; } }
 function accountData(m) {
   // Datos de cobro: SOLO desde variables de entorno. Si faltan, el método no se muestra.
@@ -68,6 +88,12 @@ function accountData(m) {
     case 'ar_transfer':
       return env('PAY_AR_ALIAS') ? [['Alias', env('PAY_AR_ALIAS')]].concat(env('PAY_AR_CVU') ? [['CVU/CBU', env('PAY_AR_CVU')]] : [], env('PAY_AR_TITULAR') ? [['Titular', env('PAY_AR_TITULAR')]] : [], env('PAY_AR_BANCO') ? [['Banco / billetera', env('PAY_AR_BANCO')]] : []) : null;
     case 'mx_nu': return null; // Retirado: solo se conservan filas históricas.
+    case 'mx_arq': {
+      // v108: PAY_ARQ_CLABE/BANCO/TITULAR en Vercel (si están) o, si no, la fila mx_arq de kiwi_pay_accounts
+      if (env('PAY_ARQ_CLABE')) return [['CLABE', env('PAY_ARQ_CLABE')]].concat(env('PAY_ARQ_BANCO') ? [['Banco', env('PAY_ARQ_BANCO')]] : [], env('PAY_ARQ_TITULAR') ? [['Titular', env('PAY_ARQ_TITULAR')]] : []);
+      const rows = _dbAcc && _dbAcc.mx_arq;
+      return rows && rows.some(([k]) => /clabe/i.test(k)) ? rows : null;
+    }
     case 'mx_hey':
       return env('PAY_MX_CLABE') ? [['CLABE', env('PAY_MX_CLABE')], ['Banco', env('PAY_MX_BANCO', 'Hey Banco')]].concat(env('PAY_MX_TITULAR') ? [['Titular', env('PAY_MX_TITULAR')]] : []) : null;
     case 'co_bancolombia':
@@ -128,6 +154,7 @@ function accountData(m) {
 // v66: Colombia (transferencia normal Bancolombia/otros bancos) puede tardar ~1 día → la recarga queda abierta 24 h (PAY_CO_MINUTES, máx. 1500).
 function methodMinutes(method, def) {
   if (method === 'mx_hey') { const m = Number(env('PAY_MX_MINUTES', '15')); return m >= 10 ? Math.min(4320, m) : 15; }
+  if (method === 'mx_arq') { const m = Number(env('PAY_ARQ_MINUTES', '15')); return m >= 10 ? Math.min(120, m) : 15; }   // v108
   // v78: Chile (TEF) y Costa Rica (SINPE Móvil) son inmediatos → 15 min como Hey Banco
   if (method === 'cl_bancoestado') { const m = Number(env('PAY_CL_MINUTES', '15')); return m >= 10 ? Math.min(4320, m) : 15; }
   if (method === 'cr_sinpe') { const m = Number(env('PAY_CR_MINUTES', '15')); return m >= 10 ? Math.min(4320, m) : 15; }
@@ -143,14 +170,24 @@ function methodMinutes(method, def) {
 // v95: MXN apagado SIEMPRE (la tienda ya no recibe pesos mexicanos): no depende de la variable de entorno.
 const ALWAYS_OFF = ['MXN'];
 function disabledCurrencies() { return Array.from(new Set(ALWAYS_OFF.concat(env('PAY_DISABLED_CURRENCIES', 'MXN').toUpperCase().split(/[\s,;]+/).filter(c => /^[A-Z]{3,4}$/.test(c) && c !== 'NONE')))); }
-function methodDisabled(id) { const m = METHODS[id]; return !m || disabledCurrencies().includes(m.currency); }
+// v108: ARQ es la única vía MXN habilitada (Hey/Nu siguen apagados). Se apaga con PAY_ARQ_ENABLED=off.
+function methodDisabled(id) {
+  const m = METHODS[id]; if (!m) return true;
+  if (id === 'mx_arq') return /^(off|0|false|no)$/i.test(env('PAY_ARQ_ENABLED'));
+  return disabledCurrencies().includes(m.currency);
+}
+// v108: los datos de ARQ no van en la config pública: se entregan al crear la recarga (y al retomarla mientras está pendiente)
+const ACCOUNT_ON_CREATE = ['mx_arq'];
+const needsName = id => !!(METHODS[id] && METHODS[id].kind === 'notif' && !METHODS[id].noName);
 function publicConfig() {
   const comm = jsonEnv('PAY_COMMISSION_JSON', DEFAULT_COMMISSION);
   const methods = [];
   for (const [id, m] of Object.entries(METHODS)) {
     if (methodDisabled(id)) continue;
     const acc = accountData(id);
-    if (acc) methods.push({ id, label: m.label, currency: m.currency, commission_pct: Number(comm[m.currency]) || 0, account: acc, minutes: methodMinutes(id, Number(env('PAY_EXPIRY_MINUTES', '15')) || 15) });
+    if (acc) methods.push({ id, label: m.label, currency: m.currency, commission_pct: Number(comm[m.currency]) || 0,
+      account: ACCOUNT_ON_CREATE.includes(id) ? [] : acc, account_on_create: ACCOUNT_ON_CREATE.includes(id) || undefined,
+      unique_amount: m.noName ? true : undefined, minutes: methodMinutes(id, Number(env('PAY_EXPIRY_MINUTES', '15')) || 15) });
   }
   return { ok: true, methods, min_usdt: Number(env('PAY_MIN_USDT', '1')) || 1, max_usdt: Number(env('PAY_MAX_USDT', '500')) || 500,
            minutes: Number(env('PAY_EXPIRY_MINUTES', '15')) || 15 };
@@ -447,6 +484,7 @@ async function verifyTopup(topup) {
 const DEFAULT_APPS = {
   'com.mercadopago.wallet': 'ar_transfer', 'com.uala': 'ar_transfer', 'ar.com.brubank.wallet': 'ar_transfer',
   'com.banregio.hey': 'mx_hey',
+  'com.dolarapp': 'mx_arq',                   // v108: ARQ (ex DolarApp). Google Play id=com.dolarapp, nombre de app: ARQ
   'com.global66.cards': 'co_bancolombia', 'com.todo1.mobile': 'co_bancolombia', 'com.bancolombia.app': 'co_bancolombia',
   'com.bcp.innovacxion.yapeapp': 'pe_yape',
   'com.takenos': 'us_takenos',               // v70: Takenos (Google Play id=com.takenos, verificado en su centro de ayuda)
@@ -457,10 +495,10 @@ const DEFAULT_APPS = {
   'air.Prex': 'uy_prex',                      // v81: Prex Uruguay (Google Play id=air.Prex, verificado; Prex Argentina es otra app: air.PrexArgentina)
 };
 // v80: alias de método en la URL de la notificación (m=cl_tenpo → mismo método de Chile)
-const METHOD_ALIAS = { cl_tenpo: 'cl_bancoestado', cl: 'cl_bancoestado', cl_transfer: 'cl_bancoestado', uy: 'uy_prex', prex: 'uy_prex', uy_transfer: 'uy_prex' };
+const METHOD_ALIAS = { arq: 'mx_arq', mx_dolarapp: 'mx_arq', cl_tenpo: 'cl_bancoestado', cl: 'cl_bancoestado', cl_transfer: 'cl_bancoestado', uy: 'uy_prex', prex: 'uy_prex', uy_transfer: 'uy_prex' };
 const normMethod = m => { const k = String(m || '').trim().toLowerCase(); return METHOD_ALIAS[k] || String(m || '').trim(); };
-const CUR_OF = { mx_hey: 'MXN', ar_transfer: 'ARS', mx_nu: 'MXN', co_bancolombia: 'COP', pe_yape: 'PEN', us_takenos: 'USD', eu_wise: 'EUR', cl_bancoestado: 'CLP', cr_sinpe: 'CRC', uy_prex: 'UYU' };
-const INCOMING = /(recibiste|recibida|carga recibida|ingreso de dinero|acreditamos|se acredit[oó]|te acreditaron|te transfirieron|ingresaste|ya est[aá] disponible|dinero disponible|ingres[oó] (?:a tu|en tu)|te (?:envi[oó]|enviaron|transfiri[oó]|pag[oó]|yape[oó])|te lleg[oó]|ingres[oó]|ingreso|abono|abonaron|recibido|recibimos|dep[oó]sito recibido|transferencia recibida|has recibido|ha recibido|te depositaron|te deposit[oó]|te (?:pagaron|abonaron|cargaron|transfirieron|hicieron una transferencia)|te (?:ha|han) (?:enviado|transferido|depositado|abonado|pagado)|(?:lleg[oó]|tienes) una transferencia|nueva transferencia de|recepci[oó]n de (?:fondos|transferencia)|you(?:'ve| have)? received|money received|received|sent you|has arrived|arrived in your)/i;
+const CUR_OF = { mx_arq: 'MXN', mx_hey: 'MXN', ar_transfer: 'ARS', mx_nu: 'MXN', co_bancolombia: 'COP', pe_yape: 'PEN', us_takenos: 'USD', eu_wise: 'EUR', cl_bancoestado: 'CLP', cr_sinpe: 'CRC', uy_prex: 'UYU' };
+const INCOMING = /(recibiste|recibida|carga recibida|ingreso de dinero|acreditamos|se acredit[oó]|te acreditaron|te transfirieron|ingresaste|ya est[aá] disponible|dinero disponible|ingres[oó] (?:a tu|en tu)|te (?:envi[oó]|enviaron|transfiri[oó]|pag[oó]|yape[oó])|te lleg[oó]|ingres[oó]|ingreso|abono|abonaron|recibido|recibimos|dep[oó]sito recibido|transferencia recibida|has recibido|ha recibido|te depositaron|te deposit[oó]|te (?:pagaron|abonaron|cargaron|transfirieron|hicieron una transferencia)|te (?:ha|han) (?:enviado|transferido|depositado|abonado|pagado)|(?:lleg[oó]|tienes) una transferencia|nueva transferencia de|recepci[oó]n (?:de )?(?:fondos|transferencia)|transferencia recibida|you(?:'ve| have)? received|money received|received|sent you|has arrived|arrived in your)/i;
 const OUTGOING = /(enviaste|pagaste|transferiste|yapeaste|realizaste|compra|retiro|d[eé]bito|cargo|pago de servicio|te cobr|you sent|you paid|you spent|sent to|is on its way|withdraw|card payment|you converted|convertiste)/i;
 
 // "$ 16.501", "16.501,50", "$1,234.56", "S/ 35.5", "COP 32.001" -> número
@@ -482,7 +520,7 @@ function parseAmountStr(s) {
 // v73: nombre de quien transfiere. Ejemplos REALES: Global66 "Recibiste 17.401 COP de SIGGY ALEJANDRO." ·
 // Mercado Pago "De Lautaro Uriel Bajo desde su cuenta de Mercado Pago." · variantes: "JUAN PEREZ te envió", "John Smith sent you", "from John Smith".
 const NAME_RX = "([A-ZÁÉÍÓÚÑÜ][A-Za-zÁÉÍÓÚÑÜáéíóúñü'.-]*(?:\\s+(?:(?:de|del|la|los|y)\\s+)?[A-ZÁÉÍÓÚÑÜ][A-Za-zÁÉÍÓÚÑÜáéíóúñü'.-]*){0,4})";
-const NOT_NAME = /^(?:COP|USD|EUR|MXN|ARS|PEN|CLP|CRC|Colones|SINPE|BancoEstado|CuentaRUT|Rutpay|Tenpo|Tenpista|Teenpo|Cuenta Vista|Global66|Global|Bancolombia|Nequi|Wise|Takenos|Mercado|Yape|Nu|Tu|Su|Your|Un|Una|La|El|Este|Esta|Cuenta|Banco|Transferencia|Dinero|Prex|Fortex|Fortigold|Abitab|RedPagos|Red Pagos|BROU|Santander|Ita[uú]|Scotiabank|BBVA|HSBC|Heritage|Midinero|OCA|UYU|Pesos|Carga|Ingreso|Recibiste)\b/i;
+const NOT_NAME = /^(?:COP|USD|EUR|MXN|ARS|PEN|CLP|CRC|Colones|SINPE|BancoEstado|CuentaRUT|Rutpay|Tenpo|Tenpista|Teenpo|Cuenta Vista|Global66|Global|Bancolombia|Nequi|Wise|Takenos|Mercado|Yape|Nu|Tu|Su|Your|Un|Una|La|El|Este|Esta|Cuenta|Banco|Transferencia|Dinero|Prex|Fortex|Fortigold|Abitab|RedPagos|Red Pagos|BROU|Santander|Ita[uú]|Scotiabank|BBVA|HSBC|Heritage|Midinero|OCA|UYU|Pesos|Carga|Ingreso|Recibiste|Ahorros?|Corriente|Cuenta de Ahorros)\b/i;   // v108: "a tu cuenta de Ahorros" no es un nombre
 function extractSender(all) {
   const tries = [
     new RegExp(NAME_RX + '\\s+(?:te\\s+(?:envi|transfiri|yape|pag|mand|deposit)|te\\s+(?:ha|han)\\s+(?:enviado|transferido|depositado|pagado)|(?:has\\s+)?sent\\s+you|paid\\s+you)'),
@@ -574,10 +612,33 @@ function parseNotification(n, forcedMethod) {
   if (method === 'cr_sinpe' && isSmsApp(app) && !crSmsSenderOk(title)) { out.method = null; out.untrusted = true; }
   // v81: Prex avisa por su app (air.Prex); un SMS que diga "Recibiste…" no se acredita solo (va a revisión en PAGOS)
   if (method === 'uy_prex' && isSmsApp(app)) { out.method = null; out.untrusted = true; }
+  // v108: ARQ no trae nombre; montos MXN y USD con parser propio
+  if (method === 'mx_arq') { const a = parseArqAmounts(all); out.amount = a.mxn; out.usd = a.usd; out.op = null; return out; }
   out.sender = extractSender(all); // v73: nombre de quien envió (se compara con el declarado por el cliente)
   const op = all.match(/(?:operaci[oó]n|n[uú]mero de operaci[oó]n|referencia|ref\.?|c[oó]digo|comprobante|folio|clave de rastreo)\s*(?:n[°º.o]*|#|:)?\s*([A-Za-z0-9-]{4,40})/i);
   if (op) out.op = op[1];
   return out;
+}
+// v108: ARQ. Muestra REAL: título "Recibiste un depósito", texto "Has recibido 1 MXN (0.05 USDs)".
+// Acepta "$1,234.56 MXN", "1.234,56 MXN", "MXN 1234.56", "1,234.56 pesos" y el equivalente "(65.20 USDs)" / "US$65.20" / "65,20 USD".
+const ARQ_NUM = '(\\d{1,3}(?:[.,]\\d{3})+(?:[.,]\\d{1,2})?|\\d+(?:[.,]\\d{1,2})?)(?![\\d])';
+function parseArqAmounts(all) {
+  const t = String(all || '').replace(/[\u00a0\u202f]/g, ' ');
+  const pick = (rxs) => { let best = null; for (const rx of rxs) { const m = t.match(rx); if (m && (!best || m.index < best.index)) best = m; } return best ? parseAmountStr(best[1]) : null; };
+  const usd = pick([new RegExp(ARQ_NUM + '\\s*(?:USDs?|USDC|US\\$|d[oó]lares|dollars)(?![A-Za-z])', 'i'), new RegExp('(?:USDs?|USDC|US\\$|U\\$S)\\s*\\$?\\s*' + ARQ_NUM, 'i')]);
+  let mxn = pick([new RegExp(ARQ_NUM + '\\s*(?:MXN|pesos(?:\\s+mexicanos)?|MX\\$)(?![A-Za-z])', 'i'), new RegExp('(?:MXN|MX\\$)\\s*\\$?\\s*' + ARQ_NUM, 'i')]);
+  if (mxn == null) {   // "$1,234.56" sin moneda: solo si no es el monto en dólares
+    const rx = new RegExp('(?<![A-Za-z])\\$\\s*' + ARQ_NUM + '(?!\\s*(?:USDs?|USDC|d[oó]lares|dollars))', 'gi');
+    for (const m of t.matchAll(rx)) { const v = parseAmountStr(m[1]); if (v != null && v !== usd) { mxn = v; break; } }
+  }
+  return { mxn, usd };
+}
+async function notifyArqReview(r, p) {
+  if (!tgOn()) return;
+  const why = r.status === 'late' ? 'pago tardío o de una recarga vencida/cancelada' : r.status === 'review' ? 'el equivalente en USD no cuadra'
+    : r.status === 'ambiguous' ? 'hay más de una recarga posible con ese monto' : 'no hay recarga ARQ con ese monto';
+  await tgSend('⚠️ <b>Pago ARQ a revisar: ' + tgEsc(why) + '</b>\n💵 ' + tgEsc(p.amount) + ' MXN' + (p.usd ? ' (' + tgEsc(p.usd) + ' USD)' : '')
+    + (r.topup_id ? '\n🧾 Recarga #' + tgEsc(r.topup_id) : '') + '\n🕒 ' + tgEsc(tgTime()) + '\nNo se acreditó: revisalo en PAGOS.');
 }
 // v78: apps de SMS/mensajería de Android (Google Mensajes, Samsung, Xiaomi, etc.)
 function isSmsApp(app) { return /(messag|mms|sms|telephony|\.mensajes)/i.test(String(app || '')); }
@@ -606,7 +667,7 @@ async function handler(req, res) {
     const body = req.method === 'GET' ? {} : (await readBody(req)) || {};
     const action = String(q.action || body.action || (req.method === 'GET' ? 'config' : '')).toLowerCase();
 
-    if (action === 'config') return send(res, 200, publicConfig());
+    if (action === 'config') { await loadDbAccounts(); return send(res, 200, publicConfig()); }
     // v70: cotización en vivo para USD/EUR (el cliente la refresca cada ~30 s en el paso Monto). La que vale es la de "create".
     if (action === 'rate') {
       const c = String(q.c || body.c || '').toUpperCase();
@@ -631,6 +692,15 @@ async function handler(req, res) {
       if (String(q.m || body.method || '') === 'cr_sinpe' && isSmsApp(p.app) && !/sinpe/i.test(p.title + ' ' + p.text))
         return send(res, 200, { ok: true, status: 'ignored' });
       const posted = Date.parse(body.post_time || body.postedAt || '') || Number(body.timestamp) || null;
+      if (p.incoming && p.method === 'mx_arq') {   // v108: ARQ -> emparejamiento por monto único (sin nombre)
+        const r = await supaRpc('kiwi_pay_arq_ingest', { p_hash: notifHash(body, p), p_app: p.app, p_title: p.title, p_body: p.text,
+          p_amount: p.amount, p_usd: p.usd || null, p_posted: posted ? new Date(posted).toISOString() : null,
+          p_grace_min: Number(env('PAY_ARQ_GRACE_MINUTES', '3')) || 3 });
+        if (r && r.status === 'matched' && r.already !== true && r.topup) { try { await notifyTopup(r.topup); } catch (_) {} }
+        if (r && ['ambiguous', 'late', 'review', 'unmatched'].includes(r.status)) { try { await notifyArqReview(r, p); } catch (_) {} }
+        return send(res, 200, { ok: true, status: r.status || (r.duplicate ? 'duplicate' : 'ok'), id: r.id || null, method: 'mx_arq',
+                                amount: p.amount, usd: p.usd || null });
+      }
       const r = await supaRpc('kiwi_pay_notif_ingest', {
         p_hash: notifHash(body, p), p_method: p.incoming ? p.method : null, p_app: p.app, p_title: p.title, p_body: p.text,
         p_amount: p.incoming ? p.amount : null, p_currency: p.currency, p_sender: p.sender, p_op: p.op,
@@ -665,7 +735,8 @@ async function handler(req, res) {
 
     if (action === 'create') {
       const method = String(body.method || '');
-      if (/^mx_/i.test(method) || String(body.currency || '').toUpperCase() === 'MXN') return send(res, 400, { error: 'Los pagos en MXN no están disponibles. Elegí otro método (por ejemplo USDT o Binance Pay).' });   // v95
+      await loadDbAccounts();
+      if (method !== 'mx_arq' && (/^mx_/i.test(method) || String(body.currency || '').toUpperCase() === 'MXN')) return send(res, 400, { error: 'Los pagos en MXN no están disponibles. Elegí otro método (por ejemplo USDT o Binance Pay).' });   // v95
       if (METHODS[method] && methodDisabled(method)) return send(res, 400, { error: 'Las recargas en ' + METHODS[method].currency + ' no están disponibles. Elegí otro método (por ejemplo USDT o Binance Pay).' });
       const cfg = publicConfig();
       if (!cfg.methods.find(m => m.id === method)) return send(res, 400, { error: 'Método no disponible.' });
@@ -688,13 +759,15 @@ async function handler(req, res) {
       if (!rate) return send(res, 503, { error: 'No pudimos obtener la cotización. Probá en un minuto.' });
       // v73: en transferencias el cliente declara el titular de la cuenta desde la que paga (se compara con la notificación)
       const payerName = cleanName(body.payer_name);
-      if (METHODS[method].kind === 'notif' && nameTokens(payerName).length < 2) return send(res, 400, { error: NAME_ERR });
+      if (needsName(method) && nameTokens(payerName).length < 2) return send(res, 400, { error: NAME_ERR });
       const qv = quote(method, usdt, rate);
       if (fiatIn) qv.base = round(fiatIn, METHODS[method].round);
+      // v108: ARQ -> pesos enteros + centavos al azar libres (la base le suma 0,01 al crear): monto único por pedido
+      if (method === 'mx_arq') { const b = Number(await supaRpc('kiwi_pay_arq_base', { p_base: qv.base })); if (b > 0) qv.base = Math.round(b * 100) / 100; }
       const r = await supaRpc('kiwi_pay_create', { p_token: token, p_method: method, p_usdt: usdt, p_currency: cur, p_base: qv.base,
         p_rate: rate, p_commission: qv.commission, p_step: qv.step, p_minutes: methodMinutes(method, cfg.minutes), p_max_open: Number(env('PAY_MAX_OPEN', '2')) || 2, p_purpose: purpose });
       let topup = r.topup;
-      if (METHODS[method].kind === 'notif' && payerName && topup && topup.id) {
+      if (needsName(method) && payerName && topup && topup.id) {
         const sp = await supaRpc('kiwi_pay_set_payer', { p_token: token, p_id: Number(topup.id), p_name: payerName, p_name_check: nameCheckOn() });
         if (sp && sp.topup) topup = sp.topup;
       }
@@ -705,7 +778,7 @@ async function handler(req, res) {
       const nm = cleanName(body.payer_name);
       if (nameTokens(nm).length < 2) return send(res, 400, { error: NAME_ERR });
       const cur = await supaRpc('kiwi_pay_get', { p_token: token, p_id: Number(body.id) });
-      if (!cur || !METHODS[cur.method] || METHODS[cur.method].kind !== 'notif') return send(res, 400, { error: 'Recarga inválida.' });
+      if (!cur || !METHODS[cur.method] || !needsName(cur.method)) return send(res, 400, { error: 'Recarga inválida.' });
       const r = await supaRpc('kiwi_pay_set_payer', { p_token: token, p_id: Number(body.id), p_name: nm, p_name_check: nameCheckOn() });
       return send(res, 200, { ok: true, topup: r.topup });
     }
@@ -730,7 +803,7 @@ async function handler(req, res) {
         if (cur && cur.method === 'usdt' && refIn.length < 10) throw new Error('Pegá el TxID / Hash de tu envío.');
       }
       { const cur2 = await supaRpc('kiwi_pay_get', { p_token: token, p_id: Number(body.id) });
-        if (cur2 && METHODS[cur2.method] && METHODS[cur2.method].kind === 'notif' && nameTokens(body.payer_name || cur2.payer_name).length < 2)
+        if (cur2 && needsName(cur2.method) && nameTokens(body.payer_name || cur2.payer_name).length < 2)
           throw new Error(NAME_ERR); }
       const r = await supaRpc('kiwi_pay_submit', { p_token: token, p_id: Number(body.id), p_reference: refIn,
         p_payer_name: cleanName(body.payer_name), p_proof: proof, p_name_check: nameCheckOn() });
@@ -744,6 +817,7 @@ async function handler(req, res) {
       const results = [];
       for (const t of (list.topups || []).slice(0, 8)) {
         if (!METHODS[t.method]) continue;
+        if (t.method === 'mx_arq') continue;   // v108: ARQ solo se acredita al llegar la notificación (sin reintentos por nombre)
         if (METHODS[t.method].kind === 'notif') { // v82: transferencias "verificando": reintentar con las notificaciones guardadas
           try { const r2 = await supaRpc('kiwi_pay_try_notifs', { p_id: Number(t.id), p_name_check: nameCheckOn() });
                 results.push({ id: t.id, status: r2 && r2.topup ? r2.topup.status : t.status }); if (r2 && r2.already === false && r2.topup) { try { await notifyTopup(r2.topup); } catch (_) {} } }
@@ -774,10 +848,12 @@ async function handler(req, res) {
       if (t.status === 'submitted' && METHODS[t.method].kind !== 'notif' && Date.now() - last > 15000) t = await verifyTopup(t);
       // v82: transferencias: mientras dice "Verificando…", volver a buscar la notificación (por si llegó antes, con otro método,
       // o quedó trabada por el nombre). Solo acredita si el monto es exacto y el nombre coincide (regla v82).
-      if (t && ['pending', 'submitted', 'expired'].includes(t.status) && METHODS[t.method] && METHODS[t.method].kind === 'notif') {
+      if (t && t.method !== 'mx_arq' && ['pending', 'submitted', 'expired'].includes(t.status) && METHODS[t.method] && METHODS[t.method].kind === 'notif') {
         try { const r2 = await supaRpc('kiwi_pay_try_notifs', { p_id: Number(t.id), p_name_check: nameCheckOn() });
               if (r2 && r2.topup) { t = r2.topup; if (r2.already === false) { try { await notifyTopup(r2.topup); } catch (_) {} } } } catch (_) {}
       }
+      // v108: al retomar una recarga ARQ pendiente se devuelven sus datos de pago (solo al dueño: kiwi_pay_get valida el token)
+      if (t && ACCOUNT_ON_CREATE.includes(t.method) && t.status === 'pending') { await loadDbAccounts(); const acc = accountData(t.method); if (acc) return send(res, 200, { ok: true, topup: t, account: acc }); }
       return send(res, 200, { ok: true, topup: t });
     }
     return send(res, 400, { error: 'Acción desconocida' });
@@ -789,5 +865,5 @@ async function handler(req, res) {
 
 module.exports = handler;
 module.exports.notifyOrders = notifyOrders;
-module.exports._t = { textMethod, matchTokens, isSmsApp, crSmsSenderOk, extractSender, nameMatch, nameTokens, nameCheckOn, notifyNameReview, parseNotification, parseAmountStr, binanceSign, quote, judge, notifHash, publicConfig, checkTronGrid,
+module.exports._t = { parseArqAmounts, loadDbAccounts, accountData, needsName, methodDisabled, setDbAcc: v => { _dbAcc = v; _dbAccAt = Date.now(); }, textMethod, matchTokens, isSmsApp, crSmsSenderOk, extractSender, nameMatch, nameTokens, nameCheckOn, notifyNameReview, parseNotification, parseAmountStr, binanceSign, quote, judge, notifHash, publicConfig, checkTronGrid,
   checkBinanceDeposit, checkBinancePay, verifyTopup, safeEq, getRate, notifyOrders, notifyTopup, orderTgText, robuxInfo, tgTime, methodMinutes, clearFx: () => { delete _fx.EUR; }, setFetch: f => { _fetch = f; } };
