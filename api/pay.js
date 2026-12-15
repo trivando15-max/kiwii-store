@@ -771,7 +771,9 @@ async function handler(req, res) {
         const sp = await supaRpc('kiwi_pay_set_payer', { p_token: token, p_id: Number(topup.id), p_name: payerName, p_name_check: nameCheckOn() });
         if (sp && sp.topup) topup = sp.topup;
       }
-      return send(res, 200, { ok: true, topup, account: cfg.methods.find(m => m.id === method).account, rate });
+      // v109: ARQ (ACCOUNT_ON_CREATE) -> la config pública trae account: [] a propósito; al crear se devuelven los datos reales (solo al cliente autenticado dueño de la recarga)
+      const createAcc = ACCOUNT_ON_CREATE.includes(method) ? (accountData(method) || []) : cfg.methods.find(m => m.id === method).account;
+      return send(res, 200, { ok: true, topup, account: createAcc, rate });
     }
     // v73: el cliente corrige el nombre del titular en el paso Pagar (si ya llegó la notificación, se reintenta el emparejamiento)
     if (action === 'payer') {
