@@ -1748,6 +1748,8 @@ header .kxmas-garland{position:absolute;left:0;right:0;bottom:-7px;height:14px;p
   function cleanup(){
     document.querySelectorAll("[data-kxmas]").forEach(function(e){e.remove();});
     document.querySelectorAll(".kxmas-hero").forEach(function(e){e.classList.remove("kxmas-hero");});
+    // NAVIDAD-2026: volver a la mascota original sin gorrito
+    document.querySelectorAll("img[data-kxmas-orig-src]").forEach(function(img){ img.setAttribute("src", img.getAttribute("data-kxmas-orig-src")); img.removeAttribute("data-kxmas-orig-src"); });
     root.classList.remove("kxmas-on"); root.classList.add("kxmas-off");
   }
   window.kxmasGoCatalog=function(){
@@ -1758,6 +1760,15 @@ header .kxmas-garland{position:absolute;left:0;right:0;bottom:-7px;height:14px;p
   // NAVIDAD-2026: acento navideño en el borde del hero (solo mientras está activo)
   function markHero(){ var h=document.querySelector("#home-view .khero"); if(h) h.classList.add("kxmas-hero"); }
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",markHero); else markHero();
+  // NAVIDAD-2026: gorrito de Navidad en el kiwi de la portada (solo mientras esta activo)
+  function putHat(){
+    document.querySelectorAll("img.kiwi-hero-mascot").forEach(function(img){
+      if(!root.classList.contains("kxmas-on") || img.hasAttribute("data-kxmas-orig-src")) return;
+      img.setAttribute("data-kxmas-orig-src", img.getAttribute("src")||"images/KiwiRobux.webp");
+      img.setAttribute("src","images/KiwiRobux-navidad-2026.png");
+    });
+  }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",putHat); else putHat();
   // Retiro automático al llegar el 26/12/2026 00:00 (hora de Argentina), aunque la pestaña siga abierta
   var msLeft=Date.UTC(2026,11,26,3,0,0)-Date.now();
   var forced=/[?&]navidad=on\b/.test(location.search);
