@@ -95,18 +95,6 @@ function bulkUnit(unitCost, id, level) {
   return Math.min(u, ceil6(unitCost * (1 + (u / unitCost - 1) * f)));
 }
 const bulkPrice = (unitCost, id, qty, level) => { const u = bulkUnit(unitCost, id, level); return u ? ceil2(qty * u) : null; };
-// CENTRALONE-RESELLER-PROMO-START
-// Promo Navidad: hasta el 26/12/2026 00:00 (hora de Argentina) el precio PÚBLICO de los juegos con entrega automática
-// pasa a ser el precio de revendedor Nivel 1. Los precios de revendedor (Nivel 1 y 2) se siguen calculando desde el precio
-// público ORIGINAL (salePrice / bulkUnit nivel 0), así que no hay doble descuento. Discord (1601–1603) no entra en la promo.
-const RESELLER_PROMO_END = Date.parse('2026-12-26T00:00:00-03:00');
-const RESELLER_PROMO_EXCLUDE = new Set([1601, 1602, 1603]);   // Discord: mantiene su precio público normal
-const resellerPromoActive = (now) => (now == null ? Date.now() : now) < RESELLER_PROMO_END;
-const resellerPromoApplies = (id) => resellerPromoActive() && id != null && knownId(id) && !RESELLER_PROMO_EXCLUDE.has(Number(id));
-const publicSalePrice = (cost, id) => resellerPromoApplies(id) ? resellerSalePrice(cost, id, 1) : salePrice(cost, id);
-const publicBulkUnit = (unitCost, id) => resellerPromoApplies(id) ? bulkUnit(unitCost, id, 1) : bulkUnit(unitCost, id, 0);
-const publicBulkPrice = (unitCost, id, qty) => { const u = publicBulkUnit(unitCost, id); return u ? ceil2(qty * u) : null; };
-// CENTRALONE-RESELLER-PROMO-END
 // v87: reglas de cantidad según los paquetes disponibles: mínimo = paquete más chico, de a = MCD de los tamaños, máximo = stock
 const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
 function bulkRules(id, packs) {
@@ -505,9 +493,6 @@ function verifyWebhook(headers, raw, secret, nowMs) {
 }
 
 module.exports = { MARGIN, MARGINS, marginOf, TOLERANCE, IDS, NEEDS_ZONE, CATEGORY_OF, salePrice, resellerSalePrice, RESELLER_FACTOR,
-  // CENTRALONE-RESELLER-PROMO-START
-  publicSalePrice, publicBulkUnit, publicBulkPrice, resellerPromoActive,
-  // CENTRALONE-RESELLER-PROMO-END
   BULK, isBulk, bulkUnit, bulkPrice, bulkPlan, bulkRules, qtyError, isDyn, knownId, allIds, tierRatio, TIERS, setTiers, ruleOf, meta: (id) => META[id] || null,
   verifyPlayer, clientIp, ipHash, PV_LIMITS,
   getCosts, recentChanges, _resetCache, _setFetch, setRules, provReady, prov, provBalance, buildTarget, sb, sbSoft, tg, tgEsc,

@@ -298,10 +298,7 @@ async function handler(req, res) {
   }
   const unitCost = Number(live.costs[pid]);
   const cost = bulk ? plan.cost : unitCost;
-  // CENTRALONE-RESELLER-PROMO-START
-  // Precio público = revendedor Nivel 1 durante la promo (juegos, sin Discord); con lvl de revendedor se usa el cálculo original.
-  const priceFor = (lvl) => bulk ? (lvl ? lib.bulkPrice(unitCost, pid, qty, lvl) : lib.publicBulkPrice(unitCost, pid, qty)) : (lvl ? lib.resellerSalePrice(cost, pid, lvl) : lib.publicSalePrice(cost, pid));
-  // CENTRALONE-RESELLER-PROMO-END
+  const priceFor = (lvl) => bulk ? lib.bulkPrice(unitCost, pid, qty, lvl) : (lvl ? lib.resellerSalePrice(cost, pid, lvl) : lib.salePrice(cost, pid));
   const publicPrice = priceFor(0);
   if (!(publicPrice > 0)) return send(res, 409, { success: false, stage: 'checkout', code: 'PRODUCT_INACTIVE', error: 'Producto agotado / no disponible.' });
   const fits = (exp) => !(amount + 1e-9 < cost || amount < exp * (1 - lib.TOLERANCE) - 1e-9 || amount > exp * (1 + lib.TOLERANCE) + 0.01);
