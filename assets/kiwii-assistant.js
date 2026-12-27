@@ -22,78 +22,108 @@
   };
 
   function mascotSvg(mood) {
-    mascotSeq += 1;
-    var id = "km" + mascotSeq;
-    return '<svg class="km" data-mood="' + (mood || "welcome") + '" viewBox="0 0 96 96" aria-hidden="true" focusable="false">' +
+    var id = "km" + (++mascotSeq);
+    return '<svg class="km" data-mood="' + (mood || "welcome") + '" viewBox="0 0 132 124" aria-hidden="true" focusable="false">' +
       '<defs>' +
-        '<radialGradient id="' + id + 'body" cx="36%" cy="30%" r="74%">' +
-          '<stop offset="0%" stop-color="#d08945"/>' +
-          '<stop offset="38%" stop-color="#9a5422"/>' +
-          '<stop offset="74%" stop-color="#623214"/>' +
-          '<stop offset="100%" stop-color="#3a1c0b"/>' +
+        '<radialGradient id="' + id + 'body" cx="38%" cy="30%" r="76%">' +
+          '<stop offset="0%" stop-color="#d9924a"/>' +
+          '<stop offset="32%" stop-color="#b56a2c"/>' +
+          '<stop offset="68%" stop-color="#7c4318"/>' +
+          '<stop offset="100%" stop-color="#4a240e"/>' +
+        '</radialGradient>' +
+        '<radialGradient id="' + id + 'belly" cx="55%" cy="40%" r="70%">' +
+          '<stop offset="0%" stop-color="#f0c48a" stop-opacity="0.95"/>' +
+          '<stop offset="55%" stop-color="#d9a066" stop-opacity="0.55"/>' +
+          '<stop offset="100%" stop-color="#c48448" stop-opacity="0"/>' +
         '</radialGradient>' +
         '<linearGradient id="' + id + 'beak" x1="0" y1="1" x2="1" y2="0">' +
-          '<stop offset="0%" stop-color="#e89a22"/>' +
-          '<stop offset="42%" stop-color="#ffd56a"/>' +
-          '<stop offset="100%" stop-color="#fff4c2"/>' +
+          '<stop offset="0%" stop-color="#d8891c"/>' +
+          '<stop offset="42%" stop-color="#f6c24a"/>' +
+          '<stop offset="100%" stop-color="#ffe9a0"/>' +
         '</linearGradient>' +
-        '<linearGradient id="' + id + 'shirt" x1="0" y1="0" x2="0" y2="1">' +
-          '<stop offset="0%" stop-color="#2c261f"/>' +
-          '<stop offset="100%" stop-color="#0b0908"/>' +
+        '<linearGradient id="' + id + 'beak2" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0%" stop-color="#f0b43a"/>' +
+          '<stop offset="100%" stop-color="#c97a14"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="' + id + 'foot" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="#f0b24a"/>' +
+          '<stop offset="100%" stop-color="#c56d16"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="' + id + 'wing" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0%" stop-color="#8a4e22"/>' +
+          '<stop offset="100%" stop-color="#4e280f"/>' +
         '</linearGradient>' +
       '</defs>' +
-      '<circle class="km-ring" cx="48" cy="50" r="43" fill="rgba(255,122,42,0.08)" stroke="#ff8a3a" stroke-opacity="0.7" stroke-width="2.4"/>' +
+      '<ellipse class="km-aura" cx="60" cy="64" rx="54" ry="48" fill="rgba(255,132,48,0.10)"/>' +
       '<g class="km-float">' +
-        '<g class="km-body">' +
-          '<ellipse cx="45" cy="50" rx="26.5" ry="28.5" fill="url(#' + id + 'body)"/>' +
-          '<path d="M22 38c3-13 14-23 26-23 5 0 9 1.5 13 4.5" fill="none" stroke="#ffb15a" stroke-opacity="0.65" stroke-width="3.2" stroke-linecap="round"/>' +
-          '<ellipse cx="33" cy="36" rx="8" ry="5" fill="#e8a15a" opacity="0.22"/>' +
-          '<g class="km-wing km-wing-l"><ellipse cx="23" cy="60" rx="6.5" ry="11" fill="#4a260f" transform="rotate(22 23 60)"/></g>' +
-          '<g class="km-wing km-wing-r"><ellipse cx="66" cy="63" rx="6.2" ry="10" fill="#542c12" transform="rotate(-18 66 63)"/></g>' +
-          '<path d="M27 68c1.5 9 10 15.5 20.5 16.2 12 .8 22-6 23.5-16.4-8 6.2-18.5 8.2-28.5 6.2-6.4-1.3-11.4-3.4-15.5-6z" fill="url(#' + id + 'shirt)"/>' +
-          '<path d="M43.5 76c-1.7-2.5-5.4-2.3-5.4.5 0 2.3 3.3 4.4 5.4 5.6 2.1-1.2 5.4-3.3 5.4-5.6 0-2.8-3.7-3-5.4-.5z" fill="#ef3b3b"/>' +
-          '<g class="km-beak">' +
-            '<path d="M56 45.5c9-1.5 18-9.5 29-21.5 1.4 6.2-1.6 14.6-8.2 20.2-6.2 5.3-13.2 7.4-20.4 6.6z" fill="url(#' + id + 'beak)"/>' +
-            '<path d="M59 47c8-1.2 15.5-7.4 23-16.5" fill="none" stroke="#fff8d6" stroke-opacity="0.75" stroke-width="1.4" stroke-linecap="round"/>' +
+        '<g class="km-feet">' +
+          '<g class="km-foot km-foot-a">' +
+            '<path d="M48 92c-1 6-2 11-2 15" fill="none" stroke="#c97a22" stroke-width="4.2" stroke-linecap="round"/>' +
+            '<path d="M46 106c-5 1-9 3-11 6 4 1 8 0 12-2 1 2 3 4 6 3-2-2-3-4-3-6 3 1 6 2 8 3-2-3-5-5-8-5-1 0-3 0-4 1z" fill="url(#' + id + 'foot)"/>' +
           '</g>' +
-          '<g class="km-face">' +
-            '<g class="km-cheeks"><ellipse cx="33" cy="54.5" rx="5.4" ry="3.3" fill="#ff7a6a" opacity="0.62"/><ellipse cx="55" cy="55.5" rx="4" ry="2.5" fill="#ff7a6a" opacity="0.42"/></g>' +
-            '<g class="km-eyes km-eyes-open"><g class="km-blink">' +
-              '<ellipse cx="37.5" cy="43.5" rx="7.1" ry="8.3" fill="#120c09"/>' +
-              '<ellipse cx="35.6" cy="40.6" rx="2.5" ry="2.9" fill="#fff"/>' +
-              '<circle cx="40.2" cy="46.4" r="1.15" fill="#fff" opacity="0.75"/>' +
-              '<ellipse cx="53.2" cy="44.6" rx="5.3" ry="6.5" fill="#120c09"/>' +
-              '<ellipse cx="51.8" cy="42.2" rx="1.8" ry="2.2" fill="#fff"/>' +
-            '</g></g>' +
-            '<g class="km-eyes km-eyes-think">' +
-              '<ellipse cx="38.5" cy="42.5" rx="7" ry="8.1" fill="#120c09"/>' +
-              '<circle cx="41.2" cy="38.8" r="2.4" fill="#fff"/>' +
-              '<ellipse cx="54.2" cy="43.4" rx="5.2" ry="6.3" fill="#120c09"/>' +
-              '<circle cx="56.2" cy="40.2" r="1.8" fill="#fff"/>' +
-            '</g>' +
-            '<g class="km-eyes km-eyes-spark">' +
-              '<ellipse cx="37.5" cy="43.5" rx="7.4" ry="8.5" fill="#120c09"/>' +
-              '<path d="M35.4 39.4l1.2 2.4 2.6.3-1.9 1.7.5 2.5-2.4-1.4-2.4 1.4.5-2.5-1.9-1.7 2.6-.3z" fill="#ffe08a"/>' +
-              '<ellipse cx="53.2" cy="44.6" rx="5.6" ry="6.7" fill="#120c09"/>' +
-              '<path d="M51.8 41.2l.85 1.7 1.9.25-1.4 1.25.4 1.85-1.75-1-1.75 1 .4-1.85-1.4-1.25 1.9-.25z" fill="#ffe08a"/>' +
-            '</g>' +
-            '<g class="km-eyes km-eyes-happy">' +
-              '<path d="M30.8 45c2.4-5.6 10.8-5.6 13.2 0" fill="none" stroke="#1a100c" stroke-width="2.8" stroke-linecap="round"/>' +
-              '<path d="M48.8 45.8c1.9-4.4 8.4-4.4 10.3 0" fill="none" stroke="#1a100c" stroke-width="2.5" stroke-linecap="round"/>' +
-            '</g>' +
-            '<g class="km-brow"><path d="M47.5 34.8c3-3.2 8.2-2.6 10.2.6" fill="none" stroke="#2c160a" stroke-width="2.2" stroke-linecap="round"/></g>' +
-            '<g class="km-mouth km-mouth-smile"><path d="M39.5 56.2c3.4 3.8 9.8 3.8 13 0" fill="none" stroke="#2a160c" stroke-width="1.9" stroke-linecap="round"/></g>' +
-            '<g class="km-mouth km-mouth-think"><ellipse cx="45.5" cy="58" rx="2.2" ry="2.5" fill="#2a160c"/></g>' +
-            '<g class="km-mouth km-mouth-grin"><path d="M38 55.2c3.8 6 13 6 16.8 0" fill="#2a160c"/><path d="M40.6 57c2.6 2.4 8.6 2.4 11.2 0" fill="#ff8d7a"/></g>' +
-            '<g class="km-mouth km-mouth-curious"><path d="M40 58.4c2.4-2 4.4 1.6 6.8-.2 2.1-1.6 3.8.8 5.8-.6" fill="none" stroke="#2a160c" stroke-width="1.8" stroke-linecap="round"/></g>' +
-            '<g class="km-mouth km-mouth-joy"><path d="M37.6 54.6c4.2 7.4 14.6 7.4 18.8 0z" fill="#2a160c"/><ellipse cx="47" cy="58.4" rx="4.4" ry="2.1" fill="#ff7d6e"/></g>' +
+          '<g class="km-foot km-foot-b">' +
+            '<path d="M66 93c1 6 2 10 2 14" fill="none" stroke="#d4892a" stroke-width="4.2" stroke-linecap="round"/>' +
+            '<path d="M68 106c-5 2-8 4-9 6 4 0 8-1 11-3 2 2 4 3 7 3-2-2-3-4-3-6 3 1 6 2 8 4-2-3-5-5-9-5z" fill="url(#' + id + 'foot)"/>' +
           '</g>' +
         '</g>' +
-        '<g class="km-thought"><circle cx="79" cy="17" r="3.3" fill="#ffe08a"/><circle cx="87" cy="11" r="2.1" fill="#ffd36a"/><circle cx="73" cy="11" r="1.5" fill="#fff3c4"/></g>' +
+        '<g class="km-body">' +
+          '<path d="M14 70C2 58 4 36 20 24 32 14 50 14 64 24c11 7 16 18 14 29 6 8 4 18-4 26-12 12-30 20-46 14C16 88 10 80 14 70z" fill="url(#' + id + 'body)"/>' +
+          '<path d="M28 78c8 8 22 12 34 8 8-3 14-10 16-18-8 8-18 13-30 13-8 0-14-1-20-3z" fill="url(#' + id + 'belly)"/>' +
+          '<ellipse cx="58" cy="78" rx="16" ry="11" fill="#e8b57a" opacity="0.28"/>' +
+          '<path d="M14 66C8 52 14 34 30 26c10-6 22-6 30-1" fill="none" stroke="#ffc07a" stroke-opacity="0.8" stroke-width="3.2" stroke-linecap="round"/>' +
+          '<path d="M28 28c1-7 7-11 12-8-3 2-5 5-5 8 4-3 8-4 11-1-4 1-7 3-9 6" fill="#c9843e"/>' +
+          '<path d="M16 50c3 4 4 8 3 12" fill="none" stroke="#5a3014" stroke-opacity="0.35" stroke-width="1.4" stroke-linecap="round"/>' +
+          '<path d="M14 62c3 3 4 7 3 11" fill="none" stroke="#5a3014" stroke-opacity="0.3" stroke-width="1.3" stroke-linecap="round"/>' +
+          '<path d="M14 68c6 1 10 4 12 9" fill="none" stroke="#4a260f" stroke-opacity="0.34" stroke-width="1.4" stroke-linecap="round"/>' +
+          '<path d="M20 78c5 2 8 5 9 9" fill="none" stroke="#4a260f" stroke-opacity="0.28" stroke-width="1.3" stroke-linecap="round"/>' +
+          '<g class="km-wing">' +
+            '<ellipse cx="42" cy="72" rx="17" ry="11" transform="rotate(-32 42 72)" fill="#6a3917"/>' +
+            
+          '</g>' +
+          '<g class="km-beak">' +
+            '<path class="km-beak-upper" d="M76 40c11-2 24-11 38-26 2 1 3 3 2 6-9 13-20 23-32 29-4 2-8 2-11-1 1-3 2-6 3-8z" fill="url(#' + id + 'beak)"/>' +
+            '<path d="M80 40c10-3 20-12 32-23" fill="none" stroke="#fff6cc" stroke-opacity="0.8" stroke-width="1.5" stroke-linecap="round"/>' +
+            '<path class="km-beak-lower" d="M76 46c9 1 17-2 26-9-4 9-13 15-24 15-3 0-5-2-4-5z" fill="url(#' + id + 'beak2)"/>' +
+            '<path class="km-beak-open" d="M75 47c8 6 17 8 27 4-6 9-17 13-26 9-3-2-4-8-1-13z" fill="#c46a12"/>' +
+            '<path class="km-beak-open km-beak-tongue" d="M80 52c4 2 9 2 14 0-2 3-7 5-11 3z" fill="#ff8a72"/>' +
+          '</g>' +
+          '<g class="km-face">' +
+            '<ellipse class="km-cheek" cx="64" cy="51" rx="6.2" ry="3.6" fill="#ff7a62" opacity="0.55"/>' +
+            '<g class="km-eyes km-eyes-open"><g class="km-blink">' +
+              '<ellipse cx="60" cy="40" rx="8.4" ry="9.6" fill="#120c09"/>' +
+              '<ellipse cx="57.4" cy="36.4" rx="2.9" ry="3.4" fill="#fff"/>' +
+              '<circle cx="63.2" cy="43.6" r="1.35" fill="#fff" opacity="0.8"/>' +
+            '</g></g>' +
+            '<g class="km-eyes km-eyes-think">' +
+              '<ellipse cx="60.5" cy="39" rx="8.2" ry="9.4" fill="#120c09"/>' +
+              '<circle cx="63.4" cy="34.4" r="2.9" fill="#fff"/>' +
+              '<circle cx="58" cy="41.6" r="1.2" fill="#fff" opacity="0.55"/>' +
+            '</g>' +
+            '<g class="km-eyes km-eyes-spark">' +
+              '<ellipse cx="60" cy="40" rx="8.8" ry="9.8" fill="#120c09"/>' +
+              '<path d="M57.1 34.4l1.6 3.1 3.3.4-2.5 2.2.6 3.2-3-1.8-3 1.8.6-3.2-2.5-2.2 3.3-.4z" fill="#ffe08a"/>' +
+            '</g>' +
+            '<g class="km-eyes km-eyes-happy">' +
+              '<path d="M51.2 41.6c2.7-7.2 13.6-7.2 16.4 0" fill="none" stroke="#1a100c" stroke-width="3.3" stroke-linecap="round"/>' +
+            '</g>' +
+            '<g class="km-eyes km-eyes-curious">' +
+              '<ellipse cx="60" cy="41" rx="7.6" ry="8.4" fill="#120c09"/>' +
+              '<circle cx="58.1" cy="38.1" r="2.6" fill="#fff"/>' +
+            '</g>' +
+            '<path class="km-brow" d="M51.5 29c3.4-3.7 9.8-3.5 12.6.4" fill="none" stroke="#3a1c0b" stroke-width="2.3" stroke-linecap="round"/>' +
+          '</g>' +
+        '</g>' +
+        '<g class="km-thought">' +
+          '<circle cx="90" cy="16" r="3.4" fill="#ffe08a"/>' +
+          '<circle cx="100" cy="10" r="2.4" fill="#ffd36a"/>' +
+          '<circle cx="110" cy="6" r="1.6" fill="#fff3c4"/>' +
+        '</g>' +
+        '<g class="km-question"><circle cx="104" cy="20" r="8" fill="#1a1e27" stroke="#e8b14a" stroke-width="1.4"/><text x="104" y="24" text-anchor="middle" font-size="11" font-family="Arial, sans-serif" font-weight="800" fill="#ffe08a">?</text></g>' +
         '<g class="km-sparkles">' +
-          '<path d="M15 20l1.4 3.4 3.4 1.4-3.4 1.4L15 29.6l-1.4-3.4-3.4-1.4 3.4-1.4z" fill="#ffe08a"/>' +
-          '<path d="M81 71l1.1 2.6 2.6 1.1-2.6 1.1-1.1 2.6-1.1-2.6-2.6-1.1 2.6-1.1z" fill="#c6ee78"/>' +
-          '<path d="M76 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="#ffd36a"/>' +
+          '<path d="M14 20l1.6 3.8 3.8 1.6-3.8 1.6L14 30.8l-1.6-3.8-3.8-1.6 3.8-1.6z" fill="#ffe08a"/>' +
+          '<path d="M112 80l1.3 3 3 1.3-3 1.3-1.3 3-1.3-3-3-1.3 3-1.3z" fill="#c6ee78"/>' +
+          '<path d="M104 28l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#ffd36a"/>' +
+          '<path d="M18 92l1 2.2 2.2 1-2.2 1-1 2.2-1-2.2-2.2-1 2.2-1z" fill="#ffe9a0"/>' +
         '</g>' +
       '</g>' +
     '</svg>';
