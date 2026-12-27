@@ -841,6 +841,8 @@ async function handler(req, res) {
       return send(res, 200, { ok: true, results, diag });
     }
     if (action === 'notify') {
+      // Robux vía Gamepass pagado: despacho automático al proveedor de entrega (idempotente; nunca rompe el aviso).
+      try { const gp = require('./_rbxcrate'); if (gp.enabled()) await gp.sweep(5); } catch (_) {}
       const r = await notifyOrders(token, body.ids, String(body.src || ''));
       return send(res, 200, { ok: true, sent: r.sent || 0 });
     }

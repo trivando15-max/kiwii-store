@@ -130,6 +130,8 @@ async function handler(req, res) {
     const out = lib.provReady() ? await lib.sweep(20).catch(() => []) : [];
     const more = await auto.syncDue({ limit: 25, budgetMs: 7000 }).catch(() => []);   // v94: redes y streaming
     await auto.postReviewInvites(10).catch(() => 0);
+    try { const gp = require('./_rbxcrate'); if (gp.enabled()) await gp.sweep(10); } catch (_) {}   // Robux vía Gamepass
+
     return send(res, 200, { ok: true, checked: out.length + more.length });
   }
 
@@ -189,6 +191,7 @@ async function handler(req, res) {
       return send(res, 200, { success: false, orders: [] });
     }
     if (lib.provReady()) { try { await lib.sweep(2); } catch (_) {} }
+    try { const gp = require('./_rbxcrate'); if (gp.enabled()) await gp.sweep(3); } catch (_) {}   // Robux vía Gamepass
     auto.postReviewInvites(3).catch(() => 0);
     return send(res, 200, { success: true, orders });
   }
@@ -202,6 +205,7 @@ async function handler(req, res) {
     let n = 0;
     if (lib.provReady()) { try { n += (await lib.sweep(4)).length; } catch (_) {} }
     try { n += (await auto.syncDue({ limit: 6, budgetMs: 5000 })).length; } catch (_) {}
+    try { const gp = require('./_rbxcrate'); if (gp.enabled()) n += (await gp.sweep(5)).checked || 0; } catch (_) {}   // Robux vía Gamepass
     try { await auto.postReviewInvites(5); } catch (_) {}
     return send(res, 200, { ok: true, ran: true, checked: n });
   }
