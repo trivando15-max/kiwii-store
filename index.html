@@ -1672,5 +1672,197 @@
 .krv-row.is-member:has(.k105-badge) a{font-size:12.5px!important;color:#ECEEF2!important}
 .k105-badge.is-member{color:#8EC2F6;background:rgba(94,163,242,.10);border-color:rgba(94,163,242,.4)}
 </style>
+<style id="kiwi-tutoriales-css">
+/* Tutoriales en video: Robux vía Gamepass */
+.ktut{margin-top:14px;padding:14px;border-radius:var(--k-r-lg,16px);background:var(--k-surface-2,#1A1E27);border:1px solid var(--k-border,#262B36);font-family:var(--k-font,'Inter',system-ui,sans-serif)}
+.ktut-checkout{margin-top:12px}
+.ktut-checkout .ktut-grid{grid-template-columns:1fr}
+.ktut-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.ktut-head-ic{flex:0 0 auto;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--k-accent-soft,rgba(217,45,53,.12));color:var(--k-accent-tx,#F2555A);font-size:15px}
+.ktut-head-tx{min-width:0}
+.ktut-title{margin:0;font-size:14px;font-weight:700;color:var(--k-text,#ECEEF2);line-height:1.25}
+.ktut-sub{margin:2px 0 0;font-size:12.5px;color:var(--k-muted,#A3ABBA);line-height:1.35}
+.ktut-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ktut-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 12px 8px 8px;text-align:left;border-radius:var(--k-r,12px);background:var(--k-bg-2,#0F1218);border:1px solid var(--k-border-2,#343B4A);color:var(--k-text,#ECEEF2);cursor:pointer;transition:border-color .15s,background .15s}
+.ktut-btn:hover{border-color:var(--k-accent-line,rgba(242,85,90,.42));background:var(--k-surface-3,#222733)}
+.ktut-btn:focus-visible,.ktut-tab:focus-visible,.ktut-x:focus-visible{outline:none;box-shadow:var(--k-focus,0 0 0 3px rgba(94,163,242,.45))}
+.ktut-thumb{position:relative;flex:0 0 auto;width:72px;aspect-ratio:16/10;border-radius:8px;overflow:hidden;background:#000;border:1px solid var(--k-border,#262B36)}
+.ktut-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.ktut-thumb-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.28)}
+.ktut-thumb-play i{width:24px;height:24px;border-radius:999px;background:rgba(217,45,53,.92);color:#fff;font-size:9px;display:flex;align-items:center;justify-content:center;padding-left:1px}
+.ktut-btn-tx{min-width:0;display:flex;flex-direction:column;gap:2px}
+.ktut-btn-t{font-size:13.5px;font-weight:700;line-height:1.25;color:var(--k-text,#ECEEF2)}
+.ktut-btn-d{font-size:12px;color:var(--k-muted,#A3ABBA);display:flex;align-items:center;gap:5px}
+.ktut-btn-d i{font-size:10px}
+.ktut-modal{position:fixed;inset:0;z-index:400;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(0,0,0,.82);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);font-family:var(--k-font,'Inter',system-ui,sans-serif)}
+.ktut-modal[hidden]{display:none!important}
+.ktut-card{position:relative;width:100%;max-width:860px;max-height:calc(100dvh - 32px);overflow-y:auto;background:var(--k-surface,#13161D);border:1px solid var(--k-border,#262B36);border-radius:var(--k-r-xl,20px);box-shadow:var(--k-sh-3,0 20px 48px rgba(0,0,0,.45));padding:20px}
+.ktut-x{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--k-surface-2,#1A1E27);border:1px solid var(--k-border,#262B36);color:var(--k-text-2,#C5CBD6);cursor:pointer;font-size:17px}
+.ktut-x:hover{color:#fff;border-color:var(--k-border-2,#343B4A)}
+.ktut-kicker{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--k-accent-tx,#F2555A);background:var(--k-accent-soft,rgba(217,45,53,.12));padding:4px 10px;border-radius:999px}
+.ktut-m-title{margin:10px 44px 4px 0;font-size:20px;font-weight:800;color:#fff;line-height:1.25}
+.ktut-m-desc{margin:0 0 14px;font-size:14px;color:var(--k-text-2,#C5CBD6);line-height:1.4}
+.ktut-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:14px;background:var(--k-bg-2,#0F1218);border:1px solid var(--k-border,#262B36);margin-bottom:12px}
+.ktut-tab{min-height:42px;padding:6px 10px;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--k-muted,#A3ABBA);font-size:13.5px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:7px;transition:background .15s,color .15s}
+.ktut-tab:hover{color:var(--k-text,#ECEEF2)}
+.ktut-tab[aria-selected="true"]{background:var(--k-accent,#D92D35);color:#fff}
+.ktut-tab small{font-weight:600;opacity:.8;font-size:11.5px}
+.ktut-video-wrap{position:relative;width:100%;aspect-ratio:16/10;background:#000;border-radius:14px;overflow:hidden;border:1px solid var(--k-border,#262B36)}
+.ktut-video{position:absolute;inset:0;width:100%;height:100%;display:block;background:#000;object-fit:contain}
+.ktut-foot{margin:10px 2px 0;font-size:12.5px;color:var(--k-muted,#A3ABBA);display:flex;align-items:center;gap:6px}
+@media (max-width:640px){
+ .ktut-grid{grid-template-columns:1fr}
+ .ktut{padding:12px}
+ .ktut-modal{padding:10px;align-items:center}
+ .ktut-card{padding:16px 14px 14px;border-radius:18px;max-height:calc(100dvh - 20px)}
+ .ktut-m-title{font-size:17px}
+ .ktut-m-desc{font-size:13px;margin-bottom:12px}
+ .ktut-tab{font-size:12.5px;flex-direction:column;gap:1px;min-height:48px}
+ .ktut-video-wrap{border-radius:12px}
+}
+</style>
+<script id="kiwi-tutoriales-js">
+(function(){
+"use strict";
+if(window.__kiwiTutoriales)return;window.__kiwiTutoriales=true;
+var T={
+ gp:{title:"¿Cómo crear tu Gamepass?",desc:"Paso a paso desde PC: creá tu pase en tu experiencia y ponele el precio correcto.",src:"videos/como-crear-gamepass.mp4",poster:"videos/poster-crear-gamepass.jpg",dur:"52 seg",tab:"1. Crear Gamepass"},
+ id:{title:"¿Cómo copiar el ID de tu experiencia?",desc:"Paso a paso desde PC: copiá el ID del lugar de inicio de la experiencia donde está tu pase.",src:"videos/como-copiar-id-experiencia.mp4",poster:"videos/poster-copiar-id.jpg",dur:"31 seg",tab:"2. Copiar ID de experiencia"}
+};
+var modal=null,video=null,current=null,lastFocus=null,prevOverflow="";
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function blockHtml(where){
+ var btn=function(k){var t=T[k];return '<button type="button" class="ktut-btn" data-ktut-open="'+k+'" aria-haspopup="dialog"><span class="ktut-thumb"><img src="'+t.poster+'" alt="" loading="lazy" decoding="async" width="1280" height="800"><span class="ktut-thumb-play"><i class="fa-solid fa-play" aria-hidden="true"></i></span></span><span class="ktut-btn-tx"><span class="ktut-btn-t">'+esc(t.title)+'</span><span class="ktut-btn-d"><i class="fa-regular fa-clock" aria-hidden="true"></i>'+t.dur+' · Ver video</span></span></button>'};
+ return '<div class="ktut'+(where==="checkout"?" ktut-checkout":"")+'" data-ktut="'+where+'"><div class="ktut-head"><span class="ktut-head-ic"><i class="fa-solid fa-circle-play" aria-hidden="true"></i></span><div class="ktut-head-tx"><p class="ktut-title">Tutoriales en video</p><p class="ktut-sub">¿No sabés cómo hacerlo? Mirá estos tutoriales cortos.</p></div></div><div class="ktut-grid">'+btn("gp")+btn("id")+'</div></div>';
+}
+function buildModal(){
+ if(modal)return;
+ modal=document.createElement("div");
+ modal.id="ktut-modal";modal.className="ktut-modal";modal.hidden=true;
+ modal.setAttribute("role","dialog");modal.setAttribute("aria-modal","true");modal.setAttribute("aria-labelledby","ktut-modal-title");
+ modal.innerHTML='<div class="ktut-card"><button type="button" class="ktut-x" data-ktut-close aria-label="Cerrar tutorial"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button><span class="ktut-kicker"><i class="fa-solid fa-circle-play" aria-hidden="true"></i> Tutorial en video</span><h3 class="ktut-m-title" id="ktut-modal-title"></h3><p class="ktut-m-desc" id="ktut-modal-desc"></p><div class="ktut-tabs" role="tablist" aria-label="Elegir tutorial"><button type="button" class="ktut-tab" role="tab" data-ktut-tab="gp" aria-selected="false"><span>'+T.gp.tab+'</span><small>'+T.gp.dur+'</small></button><button type="button" class="ktut-tab" role="tab" data-ktut-tab="id" aria-selected="false"><span>'+T.id.tab+'</span><small>'+T.id.dur+'</small></button></div><div class="ktut-video-wrap"><video class="ktut-video" id="ktut-video" controls playsinline preload="none"></video></div><p class="ktut-foot"><i class="fa-solid fa-volume-high" aria-hidden="true"></i> Activá el sonido para escuchar la explicación.</p></div>';
+ document.body.appendChild(modal);
+ video=modal.querySelector("#ktut-video");
+ modal.addEventListener("click",function(e){
+  if(e.target===modal||e.target.closest("[data-ktut-close]")){closeTut();return}
+  var tab=e.target.closest("[data-ktut-tab]");
+  if(tab)selectTut(tab.getAttribute("data-ktut-tab"));
+ });
+ modal.addEventListener("keydown",function(e){
+  if(e.key==="Tab"){
+   var f=modal.querySelectorAll("button,[tabindex],video");
+   if(!f.length)return;
+   var first=f[0],last=f[f.length-1];
+   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  }
+  var tab=e.target.closest&&e.target.closest("[data-ktut-tab]");
+  if(tab&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){e.preventDefault();var k=tab.getAttribute("data-ktut-tab")==="gp"?"id":"gp";selectTut(k);var nb=modal.querySelector('[data-ktut-tab="'+k+'"]');if(nb)nb.focus()}
+ });
+}
+function stopVideo(unload){
+ if(!video)return;
+ try{video.pause()}catch(_){}
+ try{if(video.currentTime)video.currentTime=0}catch(_){}
+ if(unload){video.removeAttribute("src");try{video.load()}catch(_){}}
+}
+function selectTut(k){
+ var t=T[k];if(!t)return;
+ if(current!==k){
+  stopVideo(true);
+  video.setAttribute("poster",t.poster);
+  video.setAttribute("src",t.src);
+  video.setAttribute("aria-label",t.title);
+  current=k;
+ }else{
+  stopVideo(false);
+ }
+ modal.querySelector("#ktut-modal-title").textContent=t.title;
+ modal.querySelector("#ktut-modal-desc").textContent=t.desc;
+ modal.querySelectorAll("[data-ktut-tab]").forEach(function(b){b.setAttribute("aria-selected",String(b.getAttribute("data-ktut-tab")===k))});
+}
+function openTut(k){
+ buildModal();
+ if(modal.hidden){
+  lastFocus=document.activeElement;
+  prevOverflow=document.documentElement.style.overflow;
+  document.documentElement.style.overflow="hidden";
+ }
+ current=null;
+ selectTut(T[k]?k:"gp");
+ modal.hidden=false;
+ var x=modal.querySelector(".ktut-x");if(x)x.focus({preventScroll:true});
+}
+function closeTut(){
+ if(!modal||modal.hidden)return;
+ stopVideo(true);
+ current=null;
+ modal.hidden=true;
+ document.documentElement.style.overflow=prevOverflow;
+ if(lastFocus&&lastFocus.focus){try{lastFocus.focus({preventScroll:true})}catch(_){}}
+}
+window.kiwiOpenTutorial=openTut;window.kiwiCloseTutorial=closeTut;
+document.addEventListener("click",function(e){
+ var b=e.target.closest&&e.target.closest("[data-ktut-open]");
+ if(!b)return;
+ e.preventDefault();e.stopPropagation();
+ openTut(b.getAttribute("data-ktut-open"));
+});
+document.addEventListener("keydown",function(e){
+ if(e.key==="Escape"&&modal&&!modal.hidden){e.preventDefault();e.stopPropagation();closeTut()}
+},true);
+
+/* --- Ubicaciones --- */
+function placeCalc(){
+ var grid=document.getElementById("product-grid");if(!grid)return;
+ var cards=grid.querySelectorAll(".krx-card");
+ for(var i=0;i<cards.length;i++){
+  var c=cards[i];
+  if(c.querySelector('[data-ktut="calc"]'))continue;
+  var txt=c.textContent||"";
+  if(txt.indexOf("Información Importante")!==-1&&txt.indexOf("pase en una experiencia")!==-1){
+   c.insertAdjacentHTML("beforeend",blockHtml("calc"));
+  }
+ }
+}
+function isGpCheckout(){
+ var m=document.getElementById("checkout-modal");
+ if(!m||m.classList.contains("hidden"))return false;
+ var p=window.currentActiveProduct;
+ if(p&&p.category)return p.category==="roblox"&&p.sub==="robux_gamepass";
+ var pr=window.pendingRobux;
+ if(pr)return pr.subType==="robux_gamepass";
+ var extra=document.getElementById("checkout-extra-container");
+ return !!(extra&&!extra.classList.contains("hidden"));
+}
+function placeCheckout(){
+ var extra=document.getElementById("checkout-extra-container");if(!extra)return;
+ var blk=document.querySelector('[data-ktut="checkout"]');
+ if(!blk){extra.insertAdjacentHTML("afterend",blockHtml("checkout"));blk=document.querySelector('[data-ktut="checkout"]')}
+ if(!blk)return;
+ var show=isGpCheckout();
+ if(blk.hidden===show)blk.hidden=!show;
+}
+var queued=false;
+function refresh(){if(queued)return;queued=true;requestAnimationFrame(function(){queued=false;try{placeCalc()}catch(_){}try{placeCheckout()}catch(_){}})}
+function boot(){
+ buildModal();
+ refresh();
+ var grid=document.getElementById("product-grid");
+ if(grid)new MutationObserver(refresh).observe(grid,{childList:true,subtree:false});
+ var m=document.getElementById("checkout-modal");
+ if(m)new MutationObserver(refresh).observe(m,{attributes:true,attributeFilter:["class"]});
+ var extra=document.getElementById("checkout-extra-container");
+ if(extra)new MutationObserver(refresh).observe(extra,{attributes:true,attributeFilter:["class"]});
+ var card=document.getElementById("checkout-modal-card");
+ if(card)card.style.maxHeight="calc(100dvh - 2rem)",card.style.overflowY="auto";
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);else boot();
+window.addEventListener("load",refresh);
+})();
+</script>
+
+<link rel="stylesheet" href="assets/kiwii-assistant.css">
+<script src="assets/kiwii-assistant.js" defer></script>
 </body>
 </html>
