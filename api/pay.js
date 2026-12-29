@@ -842,7 +842,15 @@ async function handler(req, res) {
     }
     if (action === 'notify') {
       // Robux vía Gamepass pagado: despacho automático al proveedor de entrega (idempotente; nunca rompe el aviso).
-      try { const gp = require('./_rbxcrate'); if (gp.enabled()) await gp.sweep(5); } catch (_) {}
+      try {
+        const gp = require('./_rbxcrate');
+        if (gp.enabled()) {
+          // Primero los pedidos recién pagados de este aviso (así no esperan detrás de otros pendientes), después el barrido general.
+          const ids = (Array.isArray(body.ids) ? body.ids : [body.ids]).map(x => clean(x, 64)).filter(Boolean).slice(0, 10);
+          for (const id of ids) { try { await gp.dispatchOrder(id); } catch (_) {} }
+          await gp.sweep(5);
+        }
+      } catch (_) {}
       const r = await notifyOrders(token, body.ids, String(body.src || ''));
       return send(res, 200, { ok: true, sent: r.sent || 0 });
     }

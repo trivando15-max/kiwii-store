@@ -105,13 +105,25 @@ function orderIdFromExt(ext) {
 // Link opcional que deja el comprador: pase (game-pass/<id>), experiencia (games/<id> o experiences/<id>) o un número suelto.
 function parseExtra(extra) {
   const s = String(extra || '').trim();
-  if (!s) return {};
-  let m = /game-?pass(?:es)?\/(\d{1,15})/i.exec(s);
-  if (m) return { gamepassId: Number(m[1]) };
-  m = /(?:games|experiences)\/(\d{1,15})/i.exec(s);
-  if (m) return { placeId: Number(m[1]) };
-  m = /^#?\s*(\d{5,15})$/.exec(s);
+  if (!s || s.length > 300) return {};
+  // Solo un ID numérico suelto (5 a 15 dígitos) ...
+  let m = /^#?\s*(\d{5,15})$/.exec(s);
   if (m) return { bareId: Number(m[1]) };
+  // ... o un link de Roblox. Cualquier otro texto (correos, teléfonos, texto libre) se ignora.
+  if (/\s/.test(s) || s.includes('@')) return {};
+  let u;
+  try { u = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(s) ? s : 'https://' + s); } catch (_) { return {}; }
+  if (!/^https?:$/.test(u.protocol)) return {};
+  const host = u.hostname.toLowerCase();
+  if (host !== 'roblox.com' && !host.endsWith('.roblox.com')) return {};
+  const path = u.pathname;
+  m = /\/game-?pass(?:es)?\/(\d{1,15})(?:\/|$)/i.exec(path);
+  if (m) return { gamepassId: Number(m[1]) };
+  // Panel de creador: create.roblox.com/dashboard/creations/experiences/<universo>/passes/<pase>/...
+  m = /\/passes\/(\d{1,15})(?:\/|$)/i.exec(path);
+  if (m) return { gamepassId: Number(m[1]) };
+  m = /\/(?:games|experiences)\/(\d{1,15})(?:\/|$)/i.exec(path);
+  if (m) return { placeId: Number(m[1]) };
   return {};
 }
 

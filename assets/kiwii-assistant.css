@@ -847,3 +847,12 @@
   .ka-avatar { width: 56px; height: 56px; }
   .ka-avatar .km { width: 60px; height: 56px; }
 }
+
+/* Móvil: ocultar el botón flotante del asistente mientras hay un checkout abierto */
+@media (max-width: 640px) {
+  body:has(#checkout-modal:not(.hidden)) .ka-fab {
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+}
