@@ -569,7 +569,7 @@
       priority: 1.1,
       phrases: [
         "que venden", "ver catalogo", "otros juegos", "free fire", "mobile legends",
-        "pubg", "blood strike", "blox fruits", "streaming", "netflix", "spotify",
+        "pubg", "blood strike", "blox fruits", "volleyball legends", "juegos de roblox", "streaming", "netflix", "spotify",
         "chatgpt", "instagram", "tiktok", "diamantes", "seguidores"
       ],
       keywords: [
@@ -580,7 +580,7 @@
       reply:
         "<p>En <strong>Kiwii Store</strong> encontrás recargas y servicios digitales para:</p>" +
         "<ul>" +
-        "<li><strong>Roblox:</strong> Robux (Gamepass, Grupo, Plus) y Blox Fruits.</li>" +
+        "<li><strong>Roblox:</strong> Robux (Gamepass, Grupo, Plus) y <strong>Juegos de Roblox</strong>: Blox Fruits (frutas y gamepasses) y Volleyball Legends (gamepasses).</li>" +
         "<li><strong>Juegos móviles:</strong> Free Fire (Diamantes y Pases), Mobile Legends, PUBG Mobile (UC) y Blood Strike (Gold y Strike Pass).</li>" +
         "<li><strong>Digitales:</strong> Streaming (Netflix, Spotify, ChatGPT y más) y Redes Sociales (Instagram y TikTok).</li>" +
         "</ul>",
