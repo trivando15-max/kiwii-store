@@ -159,7 +159,7 @@
       if (/chau|adios|nos vemos/.test(n)) return "welcome";
       return "welcome";
     }
-    if (intent.id === "video_tutorials" || intent.id === "create_gamepass" || intent.id === "copy_experience_id") return "guiding";
+    if (intent.id === "video_tutorials" || intent.id === "create_gamepass" || intent.id === "copy_experience_id" || intent.id === "copy_gamepass_link") return "guiding";
     return "helpful";
   }
 
@@ -263,6 +263,36 @@
       ]
     },
     {
+      id: "copy_gamepass_link",
+      topic: "Tutorial · Link del Gamepass",
+      priority: 1.45,
+      phrases: [
+        "como copio el link de mi gamepass", "como copiar el link de mi gamepass",
+        "como copiar el link de tu gamepass", "copiar link", "copio el link",
+        "link del gamepass", "link de mi gamepass", "link de tu gamepass", "link gamepass",
+        "link del pase", "link de mi pase", "link del pass", "link al gamepass",
+        "url del gamepass", "url de mi gamepass", "url del pase", "url gamepass",
+        "enlace del gamepass", "enlace de mi gamepass", "enlace del pase",
+        "donde saco el link", "como obtengo el link", "como saco el link",
+        "id del gamepass", "id de mi gamepass"
+      ],
+      keywords: [],
+      reply:
+        "<p>Para copiar el link de tu Gamepass desde PC:</p>" +
+        "<ul>" +
+        "<li>Entrá a <strong>Roblox → Crear</strong> y abrí la experiencia donde creaste tu pase.</li>" +
+        "<li>En el menú izquierdo entrá a <strong>Monetización → Pases</strong> y abrí la página de tu Gamepass en Roblox.</li>" +
+        "<li>Hacé clic en la <strong>barra de direcciones</strong> del navegador, seleccioná el link y copialo con <strong>Ctrl + C</strong>.</li>" +
+        "<li>Pegalo en Kiwii Store junto con tu usuario de Roblox. <strong>Pegar el link del Gamepass es la opción más precisa</strong>, porque identifica exactamente tu pase.</li>" +
+        "</ul>" +
+        "<p>Mirá el video corto de <strong>37 segundos</strong> directo acá adentro:</p>",
+      actions: [
+        { label: "Ver video: Copiar link del Gamepass", icon: "fa-circle-play", style: "video", run: "video:link" },
+        { label: "Ver video: Copiar ID de experiencia", icon: "fa-circle-play", style: "secondary", run: "video:id" },
+        { label: "Iniciar guía: Comprar Gamepass", icon: "fa-route", style: "primary", run: "tour:tour_gamepass" }
+      ]
+    },
+    {
       id: "create_gamepass",
       topic: "Tutorial · Crear Gamepass",
       priority: 1.3,
@@ -295,15 +325,17 @@
       ],
       keywords: ["video", "videos", "tutorial", "tutoriales", "guia", "explicacion", "youtube"],
       reply:
-        "<p>Tenemos <strong>dos videos cortos</strong> integrados directo en Kiwii Store (sin salir de la página):</p>" +
+        "<p>Tenemos <strong>tres videos cortos</strong> integrados directo en Kiwii Store (sin salir de la página):</p>" +
         "<ul>" +
         "<li><strong>1. ¿Cómo crear tu Gamepass?</strong> (52 seg)</li>" +
         "<li><strong>2. ¿Cómo copiar el ID de tu experiencia?</strong> (31 seg)</li>" +
+        "<li><strong>3. ¿Cómo copiar el link de tu Gamepass?</strong> (37 seg)</li>" +
         "</ul>" +
         "<p>Elegí cuál querés reproducir ahora:</p>",
       actions: [
         { label: "Ver video: Crear Gamepass", icon: "fa-circle-play", style: "video", run: "video:gp" },
         { label: "Ver video: Copiar ID de experiencia", icon: "fa-circle-play", style: "video", run: "video:id" },
+        { label: "Ver video: Copiar link del Gamepass", icon: "fa-circle-play", style: "video", run: "video:link" },
         { label: "Iniciar guía paso a paso", icon: "fa-route", style: "primary", run: "tour:tour_gamepass" }
       ]
     },
@@ -322,12 +354,15 @@
         "<ul>" +
         "<li><strong>Cubrimos el 30% de comisión de Roblox:</strong> la calculadora te dice el precio exacto a ponerle al pase para que recibas el 100% de lo que compraste.</li>" +
         "<li>Tu experiencia debe ser <strong>pública</strong>.</li>" +
+        "<li>Al comprar, escribí tu usuario de Roblox y pegá el <strong>link de tu Gamepass</strong>: es la <strong>opción más precisa</strong>, porque identifica exactamente tu pase. También podés usar el ID de tu experiencia.</li>" +
+        "<li>Podés pagar con <strong>Comprar con saldo</strong> o <strong>Compra directa</strong>. Al confirmarse el pago, tu pedido se envía automáticamente en la página, sin pasar por WhatsApp. Seguí el estado en <strong>Mis pedidos</strong>.</li>" +
         "<li>Compramos tu pase en <strong>1 a 24 horas</strong> y los Robux aparecen como <em>Pendientes</em> en Roblox durante <strong>5 días</strong>.</li>" +
         "</ul>",
       actions: [
         { label: "Iniciar guía paso a paso", icon: "fa-route", style: "primary", run: "tour:tour_gamepass" },
         { label: "Ver video: Crear Gamepass", icon: "fa-circle-play", style: "video", run: "video:gp" },
-        { label: "Ver video: Copiar ID", icon: "fa-circle-play", style: "video", run: "video:id" }
+        { label: "Ver video: Copiar ID", icon: "fa-circle-play", style: "video", run: "video:id" },
+        { label: "Ver video: Copiar link del Gamepass", icon: "fa-circle-play", style: "video", run: "video:link" }
       ]
     },
     {
@@ -428,22 +463,21 @@
       priority: 1.25,
       phrases: [
         "medios de pago", "metodos de pago", "como pago", "como pagar", "formas de pago",
-        "mercado pago", "mercadopago", "bancolombia", "binance", "yape", "spei", "arq",
-        "prex", "sinpe", "takenos", "wise", "transferencia", "usdt", "cripto"
+        "mercado pago", "mercadopago", "bancolombia", "binance", "yape",
+        "prex", "sinpe", "takenos", "transferencia", "usdt", "cripto"
       ],
       keywords: [
         "pago", "pagar", "medios", "metodos", "mercadopago", "mercado", "bancolombia",
-        "binance", "usdt", "arq", "spei", "yape", "prex", "sinpe", "takenos", "wise",
-        "transferencia", "alias", "tarjeta", "cripto", "hey", "nu", "bancoestado"
+        "binance", "usdt", "yape", "prex", "sinpe", "takenos",
+        "transferencia", "alias", "tarjeta", "cripto", "bancoestado"
       ],
       reply:
         "<p>Aceptamos pagos en toda Latinoamérica y cripto (con acreditación automática de saldo):</p>" +
         "<ul>" +
         "<li><strong>Argentina (ARS):</strong> Transferencia por alias (Mercado Pago, bancos y billeteras).</li>" +
-        "<li><strong>México (MXN):</strong> ARQ (SPEI), Hey Banco (SPEI) y Nu México (SPEI).</li>" +
         "<li><strong>Colombia (COP):</strong> Bancolombia · <strong>Perú (PEN):</strong> Yape.</li>" +
         "<li><strong>Chile (CLP):</strong> Transferencia · <strong>Uruguay (UYU):</strong> Prex · <strong>Costa Rica (CRC):</strong> SINPE Móvil.</li>" +
-        "<li><strong>Cripto / Global:</strong> Binance Pay, USDT (TRC20 / BEP20), USD (Takenos) y EUR (Wise).</li>" +
+        "<li><strong>Cripto / Global:</strong> Binance Pay, USDT (TRC20 / BEP20), USD (Takenos).</li>" +
         "</ul>",
       actions: [
         { label: "Abrir recarga automática", icon: "fa-bolt", style: "primary", run: "modal:kpay" },
@@ -568,7 +602,7 @@
       reply:
         "<p>Tenemos opciones con <strong>precio preferencial</strong> para compras grandes:</p>" +
         "<ul>" +
-        "<li><strong>Oferta Especial Gamepass:</strong> desde <strong>1.000 Robux</strong> (stock limitado).</li>" +
+        "<li><strong>Oferta Especial Gamepass:</strong> desde <strong>1.000 Robux</strong> (stock limitado). Al comprar, pegar el <strong>link de tu Gamepass</strong> es la opción más precisa.</li>" +
         "<li><strong>Robux vía Grupo al por mayor / Grupo especial:</strong> descuentos para pedidos grandes desde 1.000 Robux.</li>" +
         "</ul>",
       actions: [
@@ -661,6 +695,15 @@
     var clean = norm(rawText);
     if (!clean) return null;
     var tokens = tokenize(clean);
+    var linkWords = ["link", "links", "linck", "url", "urls", "enlace", "enlaces"];
+    var passWords = ["gamepass", "gamepasses", "gamepas", "gamepase", "gamepases", "pase", "pases", "pass", "passes"];
+    var keepOther = ["discord", "whatsapp", "wsp", "grupo", "grupos", "reembolso", "soporte", "pago", "referido", "referidos"];
+    if (tokens.some(function (w) { return linkWords.indexOf(w) !== -1; }) &&
+        tokens.some(function (w) { return passWords.indexOf(w) !== -1; }) &&
+        !tokens.some(function (w) { return keepOther.indexOf(w) !== -1; }) &&
+        !/problema|no funciona|no llego|no me llego|equivoc/.test(clean)) {
+      return findIntentById("copy_gamepass_link");
+    }
     var best = null;
     var bestScore = 0;
 
@@ -776,16 +819,17 @@
         {
           selector: '[data-ktut="calc"]',
           title: "Mirá los tutoriales en video",
-          body: "¿Primera vez comprando por Gamepass? Desde acá podés abrir los videos cortos de cómo crear tu pase (52 s) y cómo copiar el ID de tu experiencia (31 s).",
+          body: "¿Primera vez comprando por Gamepass? Desde acá podés abrir los videos cortos de cómo crear tu pase (52 s), cómo copiar el ID de tu experiencia (31 s) y cómo copiar el link de tu Gamepass (37 s).",
           extraActions: [
             { label: "Ver video: Crear Gamepass", icon: "fa-circle-play", style: "video", run: "video:gp" },
-            { label: "Ver video: Copiar ID", icon: "fa-circle-play", style: "video", run: "video:id" }
+            { label: "Ver video: Copiar ID", icon: "fa-circle-play", style: "video", run: "video:id" },
+            { label: "Ver video: Copiar link del Gamepass", icon: "fa-circle-play", style: "video", run: "video:link" }
           ]
         },
         {
           selector: "#krx-buy-btn",
           title: "Tocá Comprar Robux",
-          body: "Cuando tengas el monto listo, tocá este botón. En el paso siguiente cargás tu usuario de Roblox, el enlace o ID de tu experiencia y elegís tu medio de pago."
+          body: "Cuando tengas el monto listo, tocá este botón. En el paso siguiente cargás tu usuario de Roblox, el enlace o ID de tu experiencia y elegís tu medio de pago. Pegar el link de tu Gamepass es la opción más precisa."
         }
       ]
     },
@@ -1085,9 +1129,9 @@
       setMood("guiding");
       closePanel();
       if (typeof window.kiwiOpenTutorial === "function") {
-        window.kiwiOpenTutorial(arg === "id" ? "id" : "gp");
+        window.kiwiOpenTutorial(arg === "id" || arg === "link" ? arg : "gp");
       } else {
-        var btn = document.querySelector('[data-ktut-open="' + (arg === "id" ? "id" : "gp") + '"]');
+        var btn = document.querySelector('[data-ktut-open="' + (arg === "id" || arg === "link" ? arg : "gp") + '"]');
         if (btn) btn.click();
       }
       return;
@@ -1264,6 +1308,8 @@
     );
   }
 
+  var layoutAssistant = null;
+
   function openPanel() {
     stopTour();
     setMood("welcome");
@@ -1273,7 +1319,9 @@
       panel.classList.add("is-open");
       fab.classList.add("is-open");
       fab.setAttribute("aria-expanded", "true");
+      if (layoutAssistant) layoutAssistant();
     });
+    if (layoutAssistant) layoutAssistant();
   }
 
   function closePanel() {
@@ -1282,6 +1330,7 @@
     panel.classList.remove("is-open");
     fab.classList.remove("is-open");
     fab.setAttribute("aria-expanded", "false");
+    if (layoutAssistant) layoutAssistant();
     setTimeout(function () {
       if (!isOpen && panel) panel.hidden = true;
     }, 200);
@@ -1341,6 +1390,214 @@
     inputEl = panel.querySelector("#ka-input");
 
     addWelcome();
+
+    var POS_KEY = "kiwii_assistant_position";
+    var savedPos = null;
+    var gesture = null;
+    var suppressClick = false;
+
+    function clampPos(v, lo, hi) {
+      return Math.max(lo, Math.min(v, Math.max(lo, hi)));
+    }
+    function viewportSize() {
+      return {
+        w: document.documentElement.clientWidth || window.innerWidth,
+        h: document.documentElement.clientHeight || window.innerHeight
+      };
+    }
+    function edgeMargin() {
+      return window.innerWidth <= 520 ? 12 : 18;
+    }
+    function savePosition() {
+      try {
+        localStorage.setItem(POS_KEY, JSON.stringify(savedPos));
+      } catch (_) {}
+    }
+    function placePanel() {
+      if (!panel || panel.hidden) return;
+      var v = viewportSize();
+      var mobile = window.innerWidth <= 520;
+      var m = mobile ? 10 : 12;
+      var gap = 12;
+      var fw = fab.offsetWidth, fh = fab.offsetHeight;
+      var fr = fab.getBoundingClientRect();
+      var fx = clampPos(fr.left, 0, v.w - fw);
+      var fy = clampPos(fr.top, 0, v.h - fh);
+      if (savedPos) {
+        fx = savedPos.side === "left" ? edgeMargin() : v.w - fw - edgeMargin();
+        var topMin = edgeMargin();
+        fy = topMin + savedPos.ratio * Math.max(0, v.h - fh - topMin * 2);
+        if (gesture && gesture.dragging) {
+          fx = parseFloat(fab.style.left);
+          fy = parseFloat(fab.style.top);
+        }
+      }
+      var leftSide = fx + fw / 2 < v.w / 2;
+      var pw = mobile ? Math.max(0, v.w - m * 2) : Math.min(392, Math.max(0, v.w - m * 2));
+      var desired = mobile ? Math.min(640, v.h * 0.82) : Math.min(610, v.h - 102);
+      desired = Math.min(desired, Math.max(0, v.h - m * 2));
+      var above = fy - gap - m;
+      var below = v.h - m - (fy + fh + gap);
+      var ph = desired;
+      var px, py;
+
+      px = leftSide ? fx : fx + fw - pw;
+
+      if (mobile) {
+        // On phones the launcher is hidden while the chat is open.
+        // Keep the panel near it and leave space beside it when possible.
+        var mobileAbove = fy + fh / 2 > v.h / 2;
+        var room = mobileAbove ? above : below;
+        if (room >= Math.min(desired, 340)) {
+          ph = Math.min(desired, room);
+          py = mobileAbove ? fy - gap - ph : fy + fh + gap;
+        } else if (mobileAbove) {
+          py = fy + fh - ph;
+        } else {
+          py = fy;
+        }
+      } else if (fy + fh / 2 >= v.h / 2 && above >= desired) {
+        py = fy - gap - ph;
+      } else if (fy + fh / 2 < v.h / 2 && below >= desired) {
+        py = fy + fh + gap;
+      } else {
+        var sideRoom = leftSide ? v.w - m - (fx + fw + gap) : fx - gap - m;
+        if (sideRoom >= Math.min(pw, 300)) {
+          pw = Math.min(pw, sideRoom);
+          px = leftSide ? fx + fw + gap : fx - gap - pw;
+          py = fy + fh / 2 - ph / 2;
+        } else if (Math.max(above, below) >= 280) {
+          if (above >= below) {
+            ph = Math.min(desired, above);
+            py = fy - gap - ph;
+          } else {
+            ph = Math.min(desired, below);
+            py = fy + fh + gap;
+          }
+        } else {
+          py = fy + fh / 2 >= v.h / 2 ? fy + fh - ph : fy;
+        }
+      }
+      px = clampPos(px, m, v.w - pw - m);
+      py = clampPos(py, m, v.h - ph - m);
+      panel.style.left = Math.round(px) + "px";
+      panel.style.top = Math.round(py) + "px";
+      panel.style.right = "auto";
+      panel.style.bottom = "auto";
+      panel.style.width = Math.round(pw) + "px";
+      panel.style.height = Math.round(ph) + "px";
+    }
+
+    layoutAssistant = function () {
+      if (savedPos && !(gesture && gesture.dragging)) {
+        var v = viewportSize();
+        var m = edgeMargin();
+        var fw = fab.offsetWidth, fh = fab.offsetHeight;
+        var x = savedPos.side === "left" ? m : v.w - fw - m;
+        var y = m + savedPos.ratio * Math.max(0, v.h - fh - m * 2);
+        x = clampPos(x, 0, v.w - fw);
+        y = clampPos(y, 0, v.h - fh);
+        fab.style.left = Math.round(x) + "px";
+        fab.style.top = Math.round(y) + "px";
+        fab.style.right = "auto";
+        fab.style.bottom = "auto";
+        fab.classList.toggle("ka-side-left", savedPos.side === "left");
+      }
+      placePanel();
+    };
+
+    try {
+      var stored = JSON.parse(localStorage.getItem(POS_KEY) || "null");
+      if (stored && (stored.side === "left" || stored.side === "right") &&
+          typeof stored.ratio === "number" && isFinite(stored.ratio)) {
+        savedPos = { side: stored.side, ratio: clampPos(stored.ratio, 0, 1) };
+      }
+    } catch (_) {}
+
+    function moveGesture(e) {
+      if (!gesture || e.pointerId !== gesture.id) return;
+      var dx = e.clientX - gesture.startX;
+      var dy = e.clientY - gesture.startY;
+      if (!gesture.dragging) {
+        if (Math.sqrt(dx * dx + dy * dy) <= 6) return;
+        gesture.dragging = true;
+        suppressClick = true;
+        fab.classList.add("ka-dragging");
+      }
+      e.preventDefault();
+      var v = viewportSize();
+      var x = clampPos(gesture.left + dx, 0, v.w - fab.offsetWidth);
+      var y = clampPos(gesture.top + dy, 0, v.h - fab.offsetHeight);
+      fab.style.left = x + "px";
+      fab.style.top = y + "px";
+      fab.style.right = "auto";
+      fab.style.bottom = "auto";
+      placePanel();
+    }
+
+    function endGesture(e) {
+      if (!gesture || e.pointerId !== gesture.id) return;
+      var wasDragging = gesture.dragging;
+      if (wasDragging) {
+        var v = viewportSize();
+        var m = edgeMargin();
+        var x = parseFloat(fab.style.left) || 0;
+        var y = parseFloat(fab.style.top) || 0;
+        var available = Math.max(0, v.h - fab.offsetHeight - m * 2);
+        savedPos = {
+          side: x + fab.offsetWidth / 2 < v.w / 2 ? "left" : "right",
+          ratio: available > 0 ? clampPos((y - m) / available, 0, 1) : 0
+        };
+        suppressClick = true;
+        savePosition();
+      }
+      gesture = null;
+      fab.classList.remove("ka-dragging");
+      try {
+        if (fab.hasPointerCapture && fab.hasPointerCapture(e.pointerId)) fab.releasePointerCapture(e.pointerId);
+      } catch (_) {}
+      if (wasDragging) layoutAssistant();
+    }
+
+    fab.setAttribute("draggable", "false");
+    fab.title = "Arrastrá para mover el Asistente Kiwii";
+    fab.addEventListener("dragstart", function (e) { e.preventDefault(); });
+    fab.addEventListener("pointerdown", function (e) {
+      if (!e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
+      suppressClick = false;
+      var r = fab.getBoundingClientRect();
+      gesture = {
+        id: e.pointerId,
+        startX: e.clientX,
+        startY: e.clientY,
+        left: savedPos && fab.style.left ? parseFloat(fab.style.left) : r.left,
+        top: savedPos && fab.style.top ? parseFloat(fab.style.top) : r.top,
+        dragging: false
+      };
+      try { fab.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    fab.addEventListener("pointermove", moveGesture);
+    fab.addEventListener("pointerup", function (e) {
+      if (!gesture || e.pointerId !== gesture.id) return;
+      if (gesture.dragging) moveGesture(e);
+      endGesture(e);
+    });
+    fab.addEventListener("pointercancel", endGesture);
+    fab.addEventListener("lostpointercapture", endGesture);
+    fab.addEventListener("click", function (e) {
+      if (suppressClick && e.detail !== 0) {
+        suppressClick = false;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+      }
+    }, true);
+    window.addEventListener("resize", layoutAssistant);
+    window.addEventListener("orientationchange", function () {
+      layoutAssistant();
+      setTimeout(layoutAssistant, 250);
+    });
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", layoutAssistant);
+    layoutAssistant();
 
     fab.addEventListener("click", function () {
       if (isOpen) closePanel();
