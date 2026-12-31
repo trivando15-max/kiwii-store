@@ -379,7 +379,8 @@
         "<li>Tu experiencia debe ser <strong>pública</strong>.</li>" +
         "<li>Al comprar, escribí tu usuario de Roblox y pegá el <strong>link de tu Gamepass</strong>: es la <strong>opción más precisa</strong>, porque identifica exactamente tu pase. También podés usar el ID de tu experiencia.</li>" +
         "<li>Podés pagar con <strong>Comprar con saldo</strong> o <strong>Compra directa</strong>. Al confirmarse el pago, tu pedido se envía automáticamente en la página, sin pasar por WhatsApp. Seguí el estado en <strong>Mis pedidos</strong>.</li>" +
-        "<li>Compramos tu pase en <strong>1 a 24 horas</strong> y los Robux aparecen como <em>Pendientes</em> en Roblox durante <strong>5 días</strong>.</li>" +
+        "<li>Cuando se confirma tu pago, compramos tu pase <strong>automáticamente</strong>, siempre que tenga el <strong>precio exacto</strong> de la calculadora. Si el precio no coincide, el pedido queda para entrega manual.</li>" +
+        "<li>Después, los Robux aparecen como <em>Pendientes</em> en Roblox durante unos <strong>5 días</strong>.</li>" +
         "</ul>",
       actions: [
         { label: "Iniciar guía paso a paso", icon: "fa-route", style: "primary", run: "tour:tour_gamepass" },
@@ -401,7 +402,7 @@
         "<p>Con <strong>Robux vía Grupo</strong> recibís el <strong>100% de los Robux</strong> solo con tu usuario de Roblox:</p>" +
         "<ul>" +
         "<li>Primero te unís a nuestros grupos de Roblox desde la sección <strong>Robux vía Grupo</strong>.</li>" +
-        "<li>Por regla de Roblox, necesitás tener al menos <strong>15 días</strong> en uno de nuestros grupos para poder recibir el envío.</li>" +
+        "<li>Tenés que estar en <strong>todos los grupos</strong> de la pestaña que elegiste y tener al menos <strong>15 días</strong> en uno de ellos para poder recibir el envío.</li>" +
         "<li>Tenés modalidades <strong>Al por menor</strong> (100 a 10.000), <strong>Al por mayor</strong> (desde 1.000) y <strong>Grupo especial</strong>.</li>" +
         "</ul>",
       actions: [
@@ -558,7 +559,7 @@
       reply:
         "<p>Los tiempos dependen del producto o método elegido:</p>" +
         "<ul>" +
-        "<li><strong>Robux vía Gamepass:</strong> compramos tu pase en <strong>1 a 24 horas</strong>. Luego Roblox los muestra en <a class=\"ka-link\" href=\"https://www.roblox.com/es/transactions\" target=\"_blank\" rel=\"noopener noreferrer\">Robux Pendientes</a> y los acredita en <strong>5 días</strong>.</li>" +
+        "<li><strong>Robux vía Gamepass:</strong> compramos tu pase <strong>automáticamente</strong> al confirmarse tu pago, si tiene el precio exacto. Luego Roblox los muestra en <a class=\"ka-link\" href=\"https://www.roblox.com/es/transactions\" target=\"_blank\" rel=\"noopener noreferrer\">Robux Pendientes</a> y los acredita en <strong>5 días</strong>.</li>" +
         "<li><strong>Robux vía Grupo:</strong> entrega directa (requiere 15 días previos en uno de nuestros grupos).</li>" +
         "<li><strong>Robux vía Plus:</strong> entre <strong>5 minutos y 2 horas</strong>, al instante en tu cuenta.</li>" +
         "<li><strong>Otros juegos y recargas:</strong> en el catálogo podés filtrar entre <strong>⚡ Instantáneas</strong> y <strong>🕒 Manuales</strong>.</li>" +
