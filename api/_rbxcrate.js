@@ -158,9 +158,9 @@ async function buildPayload(order) {
   if (gamepassId) {
     const gp = await gamepassInfo(gamepassId);
     if (gp && gp.price > 0) {
-      // Si el pase cuesta exactamente lo que la tienda indicó, se usa ese precio; si no, se manda el esperado y el proveedor valida.
-      if (gp.price === amount || Math.floor(gp.price * 0.7 + 1e-9) >= net) amount = gp.price === amount ? amount : gp.price;
+      // Nunca enviar más ni menos que el monto con tax correspondiente a la compra.
       if (Math.floor(gp.price * 0.7 + 1e-9) < net) return { skip: 'el pase indicado cuesta ' + gp.price + ' Robux, menos de lo necesario para ' + net + ' netos' };
+      if (gp.price !== amount) return { skip: 'el pase indicado cuesta ' + gp.price + ' Robux y la compra corresponde a ' + amount + ' Robux' };
     }
   }
   const payload = { orderId: extOrderId(order.id), robuxAmount: amount, isPreOrder: true, checkOwnership: false };

@@ -159,7 +159,7 @@
       if (/chau|adios|nos vemos/.test(n)) return "welcome";
       return "welcome";
     }
-    if (intent.id === "video_tutorials" || intent.id === "create_gamepass" || intent.id === "copy_experience_id" || intent.id === "copy_gamepass_link") return "guiding";
+    if (intent.id === "video_tutorials" || intent.id === "create_gamepass" || intent.id === "copy_experience_id" || intent.id === "copy_gamepass_link" || intent.id === "buy_robux_plus") return "guiding";
     return "helpful";
   }
 
@@ -260,6 +260,29 @@
         { label: "Ver video: Copiar ID de experiencia", icon: "fa-circle-play", style: "video", run: "video:id" },
         { label: "Ver video: Crear Gamepass", icon: "fa-circle-play", style: "secondary", run: "video:gp" },
         { label: "Iniciar guía: Comprar Gamepass", icon: "fa-route", style: "primary", run: "tour:tour_gamepass" }
+      ]
+    },
+    {
+      id: "plus_limits_video",
+      topic: "Tutorial · Límite de Robux vía Plus",
+      priority: 1.5,
+      phrases: [
+        "como ver mi limite diario y mensual", "como ver mi limite", "ver mi limite de robux",
+        "limite diario y mensual", "limite de robux via plus", "donde veo mi limite",
+        "como se cual es mi limite", "como saber mi limite", "video del limite",
+        "limite para recibir robux", "cuanto puedo recibir por dia", "cuanto puedo recibir por mes"
+      ],
+      keywords: [],
+      reply:
+        "<p>Para ver tu <strong>límite diario y mensual</strong> para recibir Robux vía Plus:</p>" +
+        "<ul>" +
+        "<li>Abrí <a class=\"ka-link\" href=\"https://www.roblox.com/es/my/account#!/robux\" target=\"_blank\" rel=\"noopener noreferrer\">roblox.com/es/my/account#!/robux</a> en la pestaña <strong>Robux</strong>.</li>" +
+        "<li>Buscá <strong>Límites de transferencia</strong>: ahí figuran tu <strong>límite diario</strong> y tu <strong>límite mensual</strong>.</li>" +
+        "</ul>",
+      actions: [
+        { label: "Ver video: Ver mi límite diario y mensual", icon: "fa-circle-play", style: "video", run: "video:plus" },
+        { label: "Ver mi límite en Roblox ↗", icon: "fa-arrow-up-right-from-square", style: "secondary", run: "link:roblox_limits" },
+        { label: "Ir a Robux vía Plus", icon: "fa-bolt", style: "secondary", run: "nav:robux_plus" }
       ]
     },
     {
@@ -397,9 +420,11 @@
         "<ul>" +
         "<li>Plazo estimado de entrega: <strong>5 minutos a 2 horas</strong>.</li>" +
         "<li>Se acredita el 100% de lo que comprás sin esperar 5 días pendientes.</li>" +
-        "<li>Tené en cuenta que Roblox fija un límite diario/mensual para recibir por este método (podés verlo en <a class=\"ka-link\" href=\"https://www.roblox.com/es/my/account#!/robux\" target=\"_blank\" rel=\"noopener noreferrer\">roblox.com/my/account</a>).</li>" +
+        "<li>Tené en cuenta que Roblox fija un límite diario/mensual para recibir por este método (podés verlo en <a class=\"ka-link\" href=\"https://www.roblox.com/es/my/account#!/robux\" target=\"_blank\" rel=\"noopener noreferrer\">roblox.com/es/my/account#!/robux</a>).</li>" +
         "</ul>",
       actions: [
+        { label: "Ver video: Ver mi límite diario y mensual", icon: "fa-circle-play", style: "video", run: "video:plus" },
+        { label: "Ver mi límite en Roblox ↗", icon: "fa-arrow-up-right-from-square", style: "secondary", run: "link:roblox_limits" },
         { label: "Ir a Robux vía Plus", icon: "fa-bolt", style: "primary", run: "nav:robux_plus" }
       ]
     },
@@ -1129,9 +1154,9 @@
       setMood("guiding");
       closePanel();
       if (typeof window.kiwiOpenTutorial === "function") {
-        window.kiwiOpenTutorial(arg === "id" || arg === "link" ? arg : "gp");
+        window.kiwiOpenTutorial(arg === "id" || arg === "link" || arg === "plus" ? arg : "gp");
       } else {
-        var btn = document.querySelector('[data-ktut-open="' + (arg === "id" || arg === "link" ? arg : "gp") + '"]');
+        var btn = document.querySelector('[data-ktut-open="' + (arg === "id" || arg === "link" || arg === "plus" ? arg : "gp") + '"]');
         if (btn) btn.click();
       }
       return;
@@ -1187,7 +1212,7 @@
     }
 
     if (kind === "link") {
-      var url = arg === "discord" ? DISCORD_INVITE : WA_SUPPORT;
+      var url = arg === "discord" ? DISCORD_INVITE : arg === "roblox_limits" ? "https://www.roblox.com/es/my/account#!/robux" : WA_SUPPORT;
       window.open(url, "_blank", "noopener,noreferrer");
     }
   }
